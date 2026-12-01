@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>China Airlines FlightLog System</title>
   <link rel="icon" type="image/x-icon" href="https://yukiina0917.sirv.com/Images/CAL-LOGO-64x64.png">
-  <!-- 📱 加入主畫面 (PWA) 設定 -->
   <link rel="manifest" href="/manifest.json">
+  <!-- 📱 加入主畫面 (PWA) 設定 -->
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
@@ -849,6 +849,8 @@
     let selectedFilterDest = '';
     let selectedMapYear = 'ALL';
     let map, routeLayerGroup, heatLayer;
+    let mapResizeObserver = null;
+    let heatRenderPending = false;
     let mapRenderSeq = 0; // 地圖重繪的序號:新的一輪開始後,舊的一輪會自動中止,避免重疊重畫
 
     // 地圖熱力圓圈的顏色分組(想增減機場,改這兩行的代號即可)
@@ -1427,10 +1429,24 @@
 
       routeLayerGroup = L.layerGroup().addTo(map);
 
-      const resizeObserver = new ResizeObserver(() => {
-        if (map) map.invalidateSize();
+      mapResizeObserver = new ResizeObserver(() => {
+        if (!map) return;
+        map.invalidateSize({ pan: false });
+
+        // 地圖原本若處於隱藏/零尺寸狀態，等容器真正有尺寸後再補畫熱力圖。
+        const size = map.getSize();
+        if (heatRenderPending && size.x > 0 && size.y > 0) {
+          heatRenderPending = false;
+          requestAnimationFrame(() => {
+            if (map && map.getSize().x > 0 && map.getSize().y > 0) {
+              updateMapRoutes(flights);
+            } else {
+              heatRenderPending = true;
+            }
+          });
+        }
       });
-      resizeObserver.observe(document.getElementById('map'));
+      mapResizeObserver.observe(document.getElementById('map'));
     }
 
     function getSplitGreatCircleArcs(start, end, nPoints = 80) {
@@ -1592,14 +1608,34 @@
       }
 
       if (heatData.length > 0 && typeof L.heatLayer === 'function') {
-        // 三組各自一層熱力圖:其他機場維持原本的藍黃紅漸層,樞紐固定紅色、重點固定黃色
-        const heatOpts = { radius: 25, blur: 15, maxZoom: 10 };
-        const solid = c => ({ 0.1: c, 1.0: c });
-        const layers = [];
-        if (heatOther.length) layers.push(L.heatLayer(heatOther, { ...heatOpts, gradient: { 0.2: '#3b82f6', 0.5: '#eab308', 0.8: '#ef4444' } }));
-        if (heatKey.length) layers.push(L.heatLayer(heatKey, { ...heatOpts, gradient: solid(airportColor('ICN')) }));
-        if (heatHub.length) layers.push(L.heatLayer(heatHub, { ...heatOpts, gradient: solid(airportColor('TPE')) }));
-        heatLayer = L.layerGroup(layers).addTo(map);
+        // Leaflet Heat 不能在地圖容器寬/高為 0 時建立 Canvas，先要求 Leaflet 更新尺寸。
+        map.invalidateSize({ pan: false });
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        if (seq !== mapRenderSeq) return;
+
+        const mapSize = map.getSize();
+        if (mapSize.x > 0 && mapSize.y > 0) {
+          // 三組各自一層熱力圖:其他機場維持原本的藍黃紅漸層,樞紐固定紅色、重點固定黃色
+          const heatOpts = { radius: 25, blur: 15, maxZoom: 10 };
+          const solid = c => ({ 0.1: c, 1.0: c });
+          const layers = [];
+          if (heatOther.length) layers.push(L.heatLayer(heatOther, { ...heatOpts, gradient: { 0.2: '#3b82f6', 0.5: '#eab308', 0.8: '#ef4444' } }));
+          if (heatKey.length) layers.push(L.heatLayer(heatKey, { ...heatOpts, gradient: solid(airportColor('ICN')) }));
+          if (heatHub.length) layers.push(L.heatLayer(heatHub, { ...heatOpts, gradient: solid(airportColor('TPE')) }));
+
+          try {
+            heatLayer = L.layerGroup(layers).addTo(map);
+            heatRenderPending = false;
+          } catch (err) {
+            // 熱力圖失敗不應讓整張地圖或飛行紀錄一起中斷。
+            heatRenderPending = true;
+            console.warn('熱力圖暫時無法繪製，待地圖尺寸恢復後重試:', err);
+          }
+        } else {
+          // 容器尚未顯示或尚未完成排版，交由 ResizeObserver 在尺寸有效後補畫。
+          heatRenderPending = true;
+          console.warn('地圖容器目前沒有有效尺寸，暫時略過熱力圖，待版面完成後重試。');
+        }
       }
       perfMark('熱力圖完成');
 
