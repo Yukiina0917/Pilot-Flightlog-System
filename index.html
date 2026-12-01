@@ -207,7 +207,34 @@
       #flight-form input, #flight-form select,
       #announcement-input, #map-year-select { font-size: 16px !important; }
       #flight-form input, #flight-form select { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+
+      /* 手機/平板不顯示整塊「控制面板」,功能改收進篩選列最右邊的「功能」按鈕 */
+      #control-panel { display: none !important; }
+
+      /* 篩選列現在有四顆按鈕,縮小間距讓「出發地」「目的地」文字不被截斷 */
+      #m-filter-row { gap: .375rem !important; }
+      #m-date-chip, #m-dep-chip, #m-dest-chip, #m-menu-btn { padding-left: .25rem !important; padding-right: .25rem !important; gap: .25rem !important; }
     }
+
+    /* 手機/平板(寬度 < 1024)且畫面夠高時:上方(標題、公告、地圖)固定不動,只有下方的紀錄清單可以捲動。
+       橫放的手機(高度不足)維持原本整頁捲動,避免紀錄區被擠到看不見 */
+    @media (max-width: 1023px) and (min-height: 561px) {
+      html, body { height: 100dvh !important; max-height: 100dvh; overflow: hidden !important; }
+      body { display: flex !important; flex-direction: column; min-height: 0 !important; }
+      #app-header { flex: none; }
+      #main-area { flex: 1 1 0; min-height: 0; overflow: hidden !important; display: flex; flex-direction: column; }
+      #main-split { flex: 1 1 0 !important; min-height: 0; overflow: hidden !important; }
+      #map-panel { height: clamp(200px, min(85vw, 36dvh), 520px) !important; }
+      #right-col { flex: 1 1 0 !important; min-height: 0; overflow: hidden !important; display: flex; flex-direction: column; }
+      #data-card { flex: 1 1 0 !important; min-height: 0; display: flex; flex-direction: column; }
+      #flight-card-list { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+      #empty-state { flex-shrink: 0; }
+    }
+
+    /* 手機「功能」選單展開動畫 */
+    #m-menu { transform-origin: top right; }
+    #m-menu:not(.hidden) { animation: dropdownIn .2s cubic-bezier(.34, 1.3, .64, 1) both; }
+    @media (prefers-reduced-motion: reduce) { #m-menu:not(.hidden) { animation: none; } }
   </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -366,7 +393,7 @@
       <div id="right-col" class="flex-1 min-w-0 flex flex-col gap-4 h-full overflow-hidden">
         
         <!-- 右上：控制面板 / 按鈕區 -->
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div id="control-panel" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h2 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
               <i data-lucide="sliders" class="w-5 h-5" style="color: #23569d;"></i>
@@ -479,7 +506,7 @@
           
 
           <!-- 📱 手機版：篩選列 + 卡片清單 (電腦版隱藏) -->
-          <div class="lg:hidden flex items-stretch gap-2 p-2 border-b border-slate-200 bg-slate-50 text-xs">
+          <div id="m-filter-row" class="lg:hidden shrink-0 flex items-stretch gap-2 p-2 border-b border-slate-200 bg-slate-50 text-xs">
             <label id="m-date-chip" class="relative flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">
               <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="m-date-text" class="truncate">日期</span>
@@ -492,6 +519,10 @@
             <button type="button" id="m-dest-chip" onclick="openDestSearchPrompt()" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">
               <i data-lucide="plane-landing" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="m-dest-text" class="truncate">目的地</span>
+            </button>
+            <button type="button" id="m-menu-btn" onclick="toggleMobileMenu(event)" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border text-white font-semibold" style="background-color:#23569d;border-color:#23569d;" aria-haspopup="true" aria-expanded="false">
+              <i data-lucide="menu" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">功能</span>
             </button>
             <button type="button" id="m-clear-btn" onclick="clearAllFilters()" class="hidden shrink-0 items-center justify-center px-2 rounded-lg border border-red-200 bg-red-50 text-red-500" title="清除全部篩選">
               <i data-lucide="x-circle" class="w-4 h-4"></i>
@@ -528,6 +559,26 @@
         <button type="button" onclick="printLogbook()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i>列印飛行履歷</button>
       </div>
     </div>
+  </div>
+
+  <!-- 手機版「功能」選單 -->
+  <div id="m-menu" class="hidden fixed z-[55] w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1 overflow-hidden">
+    <button type="button" onclick="closeMobileMenu(); openCreateModal()" class="w-full text-left px-4 py-3 text-sm font-semibold flex items-center gap-3" style="color:#23569d;">
+      <i data-lucide="plus-circle" class="w-4 h-4"></i><span>新增飛行紀錄</span>
+    </button>
+    <button type="button" onclick="closeMobileMenu(); openStats()" class="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>統計</span>
+    </button>
+    <button type="button" onclick="closeMobileMenu(); exportToCSV()" class="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100">
+      <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i><span>匯出 CSV</span>
+    </button>
+    <button type="button" onclick="closeMobileMenu(); exportToJSON()" class="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100">
+      <i data-lucide="file-json" class="w-4 h-4 text-blue-600"></i><span>匯出 JSON</span>
+    </button>
+    <label onclick="setTimeout(closeMobileMenu, 400)" class="w-full px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100 cursor-pointer">
+      <i data-lucide="upload" class="w-4 h-4"></i><span>匯入資料</span>
+      <input type="file" accept=".csv, .json" class="hidden" onchange="importFromFile(event)">
+    </label>
   </div>
 
   <!-- 登入畫面 -->
@@ -2247,6 +2298,7 @@
       initAvatar();
       initResume();
       initCropEvents();
+      initMobileMenu();
       initReportDrop();
       applyTheme();
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStats(); });
@@ -2649,6 +2701,31 @@
       if (t === 'gc') return '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200">大圓</span>';
       if (t === 'real') return '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">現實</span>';
       return '<span class="text-xs text-slate-400">未紀錄</span>';
+    }
+
+    // ===== 手機版「功能」選單 =====
+    function closeMobileMenu() {
+      document.getElementById('m-menu').classList.add('hidden');
+      document.getElementById('m-menu-btn').setAttribute('aria-expanded', 'false');
+    }
+    function toggleMobileMenu(e) {
+      if (e) e.stopPropagation();
+      const m = document.getElementById('m-menu'), b = document.getElementById('m-menu-btn');
+      if (!m.classList.contains('hidden')) return closeMobileMenu();
+      m.classList.remove('hidden');
+      const r = b.getBoundingClientRect(), w = m.offsetWidth;
+      m.style.top = (r.bottom + 6) + 'px';
+      m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+      b.setAttribute('aria-expanded', 'true');
+    }
+    function initMobileMenu() {
+      document.addEventListener('click', (e) => {
+        const m = document.getElementById('m-menu');
+        if (m.classList.contains('hidden') || m.contains(e.target) || document.getElementById('m-menu-btn').contains(e.target)) return;
+        closeMobileMenu();
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
+      window.addEventListener('resize', closeMobileMenu);
     }
 
     // ===== 共用:視窗關閉動畫 / 手機版頭像 =====
