@@ -1,31 +1,17 @@
 {
   "name": "China Airlines FlightLog System",
   "short_name": "CAL FLS",
-  "description": "模擬飛行日誌紀錄系統",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#ffffff",
+  "background_color": "#f8fafc",
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
+      "src": "https://yukiina0917.sirv.com/Images/CAL-LOGO-64x64.png",
+      "sizes": "64x64",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
