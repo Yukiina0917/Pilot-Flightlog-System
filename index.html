@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>China Airlines FlightLog System</title>
   <link rel="icon" type="image/x-icon" href="https://yukiina0917.sirv.com/Images/CAL-LOGO-64x64.png">
-  <link rel="manifest" href="/manifest.json">
   <!-- 📱 加入主畫面 (PWA) 設定 -->
+  <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
@@ -84,7 +84,8 @@
     #announcement-modal:not(.hidden),
     #modal-overlay:not(.hidden),
     #profile-modal:not(.hidden),
-    #stats-modal:not(.hidden) {
+    #stats-modal:not(.hidden),
+    #login-overlay:not(.hidden) {
       animation: overlayIn .22s ease both;
     }
     #avatar-modal:not(.hidden) > div,
@@ -140,7 +141,7 @@
     @media (prefers-reduced-motion: reduce) {
       #avatar-modal:not(.hidden), #announcement-modal:not(.hidden), #modal-overlay:not(.hidden),
       #avatar-modal:not(.hidden) > div, #announcement-modal:not(.hidden) > div, #modal-overlay:not(.hidden) > div,
-      #profile-modal:not(.hidden), #stats-modal:not(.hidden), #profile-modal:not(.hidden) > div, #stats-modal:not(.hidden) > div,
+      #profile-modal:not(.hidden), #stats-modal:not(.hidden), #login-overlay:not(.hidden), #profile-modal:not(.hidden) > div, #stats-modal:not(.hidden) > div,
       #export-dropdown:not(.hidden) { animation: none; }
       button.ctl-btn:hover, label.ctl-btn:hover, button.ctl-btn:active, label.ctl-btn:active { transform: none; }
     }
@@ -160,7 +161,7 @@
     }
 
     /* ==========================================================
-       📱 手機 / 平板版排版：自然頁面捲動，避免多層固定高度互相擠壓
+       📱 手機 / 平板版排版 (< 1024px)  — 電腦版 (≥1024px) 完全不受影響
        ========================================================== */
     .m-details summary { list-style: none; }
     .m-details summary::-webkit-details-marker { display: none; }
@@ -168,107 +169,45 @@
     .m-chev { transition: transform .2s; }
 
     @media (max-width: 1023px) {
-      html, body {
-        width: 100%;
-        height: auto !important;
-        min-height: 100%;
-        overflow-x: hidden !important;
-      }
+      html, body { height: auto !important; min-height: 100%; }
       body {
-        display: flex !important;
-        flex-direction: column;
-        overflow-y: auto !important;
+        overflow: visible !important;
         min-height: 100dvh;
-        touch-action: pan-y;
+        touch-action: manipulation;
         padding-left: env(safe-area-inset-left);
         padding-right: env(safe-area-inset-right);
         padding-bottom: env(safe-area-inset-bottom);
       }
 
-      /* Header：Logo 與個人資訊同列，公告獨立第二列 */
+      /* Header：兩列式（Logo + 飛行時數 / 公告跑馬燈） */
       #app-header { position: relative !important; height: auto !important; padding: .5rem .75rem !important; }
       #app-header-inner { flex-wrap: wrap; gap: .5rem !important; max-width: 100% !important; }
       #app-header img { height: 2.5rem !important; }
-      .hdr-right { order: 2; gap: .625rem !important; }
-      .hdr-marquee { order: 3; flex: 0 0 100% !important; width: 100%; max-width: 100% !important; margin: 0 !important; }
+      .hdr-right { order: 2; gap: .75rem !important; }
+      .hdr-marquee { order: 3; flex: 0 0 100% !important; max-width: 100% !important; margin: 0 !important; }
       .hdr-stats { gap: .375rem !important; font-size: .75rem; }
       .hdr-stats > div { padding: .25rem .5rem !important; }
+      .hdr-right { gap: .625rem !important; }
       .hdr-stat-value { font-size: .875rem !important; }
       .hdr-profile { padding-left: .625rem !important; gap: .5rem !important; }
       #avatar-btn { width: 2.25rem !important; height: 2.25rem !important; }
 
-      /* 主內容改成單欄自然高度，不再用固定視窗高度切割清單 */
-      #main-area {
-        flex: none !important;
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-        max-width: 100% !important;
-        padding: .5rem !important;
-      }
-      #main-split {
-        display: flex;
-        flex-direction: column;
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-        gap: .75rem !important;
-      }
-      #map-panel {
-        width: 100% !important;
-        height: clamp(240px, 72vw, 420px) !important;
-        aspect-ratio: auto !important;
-        flex: none !important;
-      }
-      #right-col {
-        width: 100%;
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-        flex: none !important;
-        gap: .75rem !important;
-      }
-      #data-card {
-        width: 100%;
-        min-height: 0 !important;
-        height: auto !important;
-        overflow: hidden;
-        flex: none !important;
-      }
-      #flight-card-list {
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        -webkit-overflow-scrolling: touch;
-      }
+      /* 主區域：改為上下堆疊、頁面自然捲動 */
+      #main-area { height: auto !important; overflow: visible !important; max-width: 100% !important; padding: .5rem !important; }
+      #main-split { flex-direction: column; height: auto !important; overflow: visible !important; gap: .75rem !important; }
+      #map-panel { width: 100% !important; height: clamp(280px, 85vw, 520px) !important; aspect-ratio: auto !important; flex: none !important; }
+      #right-col { height: auto !important; overflow: visible !important; flex: none !important; gap: .75rem !important; }
+      #data-card { flex: none !important; }
 
-      /* 地圖浮動面板 */
-      #map-badge-panel { top: .5rem !important; left: auto !important; right: .5rem !important; padding: .25rem .5rem !important; gap: .5rem !important; max-width: calc(100% - 1rem); }
-      #map-year-panel { top: auto !important; right: auto !important; left: .75rem !important; bottom: .75rem !important; }
+      /* 地圖上的浮動面板 */
+      #map-badge-panel { top: .5rem !important; left: auto !important; right: .5rem !important; padding: .25rem .5rem !important; gap: .5rem !important; }
+      #map-year-panel  { top: auto !important; right: auto !important; left: .75rem !important; bottom: .75rem !important; }
 
       /* 表單輸入框 16px，避免 iOS 聚焦時自動放大畫面 */
-      #flight-form input, #flight-form select, #announcement-input, #map-year-select { font-size: 16px !important; }
+      #flight-form input, #flight-form select,
+      #announcement-input, #map-year-select { font-size: 16px !important; }
       #flight-form input, #flight-form select { padding-top: .5rem !important; padding-bottom: .5rem !important; }
-
-      /* 手機/平板不顯示桌面控制面板，功能集中到篩選列 */
-      #control-panel { display: none !important; }
-      #m-filter-row { gap: .375rem !important; }
-      #m-date-chip, #m-dep-chip, #m-dest-chip, #m-menu-btn { padding-left: .25rem !important; padding-right: .25rem !important; gap: .25rem !important; }
     }
-
-    @media (max-width: 380px) {
-      #app-header-inner > a { gap: .4rem !important; }
-      #app-header img { height: 2.15rem !important; }
-      .hdr-stats { gap: .2rem !important; }
-      .hdr-stats > div { padding: .2rem .35rem !important; }
-      #m-filter-row { gap: .25rem !important; }
-      #m-date-chip, #m-dep-chip, #m-dest-chip, #m-menu-btn { font-size: 10px !important; }
-    }
-
-    /* 手機「功能」選單展開動畫 */
-    #m-menu { transform-origin: top right; }
-    #m-menu:not(.hidden) { animation: dropdownIn .2s cubic-bezier(.34, 1.3, .64, 1) both; }
-    @media (prefers-reduced-motion: reduce) { #m-menu:not(.hidden) { animation: none; } }
   </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -380,6 +319,7 @@
             <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
               <button type="button" onclick="closeResume(); openProfileModal(false)" class="text-slate-500 hover:text-slate-800 font-medium">編輯資料</button>
               <button type="button" onclick="closeResume(); openAvatarModal()" class="text-slate-500 hover:text-slate-800 font-medium">換大頭貼</button>
+              <button type="button" onclick="auth.signOut()" class="text-slate-500 hover:text-red-600 font-medium">登出</button>
             </div>
             <button type="button" id="migrate-btn" onclick="migrateLegacy()" class="hidden mt-2 w-full py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">搬移舊資料到我的帳號(一次性)</button>
           </div>
@@ -426,7 +366,7 @@
       <div id="right-col" class="flex-1 min-w-0 flex flex-col gap-4 h-full overflow-hidden">
         
         <!-- 右上：控制面板 / 按鈕區 -->
-        <div id="control-panel" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h2 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
               <i data-lucide="sliders" class="w-5 h-5" style="color: #23569d;"></i>
@@ -539,7 +479,7 @@
           
 
           <!-- 📱 手機版：篩選列 + 卡片清單 (電腦版隱藏) -->
-          <div id="m-filter-row" class="lg:hidden shrink-0 flex items-stretch gap-2 p-2 border-b border-slate-200 bg-slate-50 text-xs">
+          <div class="lg:hidden flex items-stretch gap-2 p-2 border-b border-slate-200 bg-slate-50 text-xs">
             <label id="m-date-chip" class="relative flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">
               <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="m-date-text" class="truncate">日期</span>
@@ -552,10 +492,6 @@
             <button type="button" id="m-dest-chip" onclick="openDestSearchPrompt()" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">
               <i data-lucide="plane-landing" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="m-dest-text" class="truncate">目的地</span>
-            </button>
-            <button type="button" id="m-menu-btn" onclick="toggleMobileMenu(event)" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border text-white font-semibold" style="background-color:#23569d;border-color:#23569d;" aria-haspopup="true" aria-expanded="false">
-              <i data-lucide="menu" class="w-3.5 h-3.5 shrink-0"></i>
-              <span class="truncate">功能</span>
             </button>
             <button type="button" id="m-clear-btn" onclick="clearAllFilters()" class="hidden shrink-0 items-center justify-center px-2 rounded-lg border border-red-200 bg-red-50 text-red-500" title="清除全部篩選">
               <i data-lucide="x-circle" class="w-4 h-4"></i>
@@ -594,24 +530,15 @@
     </div>
   </div>
 
-  <!-- 手機版「功能」選單 -->
-  <div id="m-menu" class="hidden fixed z-[55] w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1 overflow-hidden">
-    <button type="button" onclick="closeMobileMenu(); openCreateModal()" class="w-full text-left px-4 py-3 text-sm font-semibold flex items-center gap-3" style="color:#23569d;">
-      <i data-lucide="plus-circle" class="w-4 h-4"></i><span>新增飛行紀錄</span>
-    </button>
-    <button type="button" onclick="closeMobileMenu(); openStats()" class="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100">
-      <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>統計</span>
-    </button>
-    <button type="button" onclick="closeMobileMenu(); exportToCSV()" class="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100">
-      <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i><span>匯出 CSV</span>
-    </button>
-    <button type="button" onclick="closeMobileMenu(); exportToJSON()" class="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100">
-      <i data-lucide="file-json" class="w-4 h-4 text-blue-600"></i><span>匯出 JSON</span>
-    </button>
-    <label onclick="setTimeout(closeMobileMenu, 400)" class="w-full px-4 py-3 text-sm font-semibold text-slate-700 flex items-center gap-3 border-t border-slate-100 cursor-pointer">
-      <i data-lucide="upload" class="w-4 h-4"></i><span>匯入資料</span>
-      <input type="file" accept=".csv, .json" class="hidden" onchange="importFromFile(event)">
-    </label>
+  <!-- 登入畫面 -->
+  <div id="login-overlay" class="fixed inset-0 z-[100] bg-slate-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-8 shadow-xl text-center">
+      <div class="text-2xl font-bold text-slate-800 mb-1">Flight Log</div>
+      <p class="text-sm text-slate-500 mb-6">請登入受邀的 Google 帳號</p>
+      <p id="login-status" class="text-sm text-slate-400 mb-4">載入中...</p>
+      <button type="button" id="login-btn" onclick="signInWithGoogle()" class="hidden w-full py-2.5 rounded-lg font-medium text-white text-sm hover:opacity-90" style="background-color: #23569d;">使用 Google 登入</button>
+      <p id="login-error" class="text-sm text-red-600 mt-4 hidden"></p>
+    </div>
   </div>
 
   <!-- 個人資料 Modal -->
@@ -849,8 +776,6 @@
     let selectedFilterDest = '';
     let selectedMapYear = 'ALL';
     let map, routeLayerGroup, heatLayer;
-    let mapResizeObserver = null;
-    let heatRenderPending = false;
     let mapRenderSeq = 0; // 地圖重繪的序號:新的一輪開始後,舊的一輪會自動中止,避免重疊重畫
 
     // 地圖熱力圓圈的顏色分組(想增減機場,改這兩行的代號即可)
@@ -1429,24 +1354,10 @@
 
       routeLayerGroup = L.layerGroup().addTo(map);
 
-      mapResizeObserver = new ResizeObserver(() => {
-        if (!map) return;
-        map.invalidateSize({ pan: false });
-
-        // 地圖原本若處於隱藏/零尺寸狀態，等容器真正有尺寸後再補畫熱力圖。
-        const size = map.getSize();
-        if (heatRenderPending && size.x > 0 && size.y > 0) {
-          heatRenderPending = false;
-          requestAnimationFrame(() => {
-            if (map && map.getSize().x > 0 && map.getSize().y > 0) {
-              updateMapRoutes(flights);
-            } else {
-              heatRenderPending = true;
-            }
-          });
-        }
+      const resizeObserver = new ResizeObserver(() => {
+        if (map) map.invalidateSize();
       });
-      mapResizeObserver.observe(document.getElementById('map'));
+      resizeObserver.observe(document.getElementById('map'));
     }
 
     function getSplitGreatCircleArcs(start, end, nPoints = 80) {
@@ -1608,34 +1519,14 @@
       }
 
       if (heatData.length > 0 && typeof L.heatLayer === 'function') {
-        // Leaflet Heat 不能在地圖容器寬/高為 0 時建立 Canvas，先要求 Leaflet 更新尺寸。
-        map.invalidateSize({ pan: false });
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        if (seq !== mapRenderSeq) return;
-
-        const mapSize = map.getSize();
-        if (mapSize.x > 0 && mapSize.y > 0) {
-          // 三組各自一層熱力圖:其他機場維持原本的藍黃紅漸層,樞紐固定紅色、重點固定黃色
-          const heatOpts = { radius: 25, blur: 15, maxZoom: 10 };
-          const solid = c => ({ 0.1: c, 1.0: c });
-          const layers = [];
-          if (heatOther.length) layers.push(L.heatLayer(heatOther, { ...heatOpts, gradient: { 0.2: '#3b82f6', 0.5: '#eab308', 0.8: '#ef4444' } }));
-          if (heatKey.length) layers.push(L.heatLayer(heatKey, { ...heatOpts, gradient: solid(airportColor('ICN')) }));
-          if (heatHub.length) layers.push(L.heatLayer(heatHub, { ...heatOpts, gradient: solid(airportColor('TPE')) }));
-
-          try {
-            heatLayer = L.layerGroup(layers).addTo(map);
-            heatRenderPending = false;
-          } catch (err) {
-            // 熱力圖失敗不應讓整張地圖或飛行紀錄一起中斷。
-            heatRenderPending = true;
-            console.warn('熱力圖暫時無法繪製，待地圖尺寸恢復後重試:', err);
-          }
-        } else {
-          // 容器尚未顯示或尚未完成排版，交由 ResizeObserver 在尺寸有效後補畫。
-          heatRenderPending = true;
-          console.warn('地圖容器目前沒有有效尺寸，暫時略過熱力圖，待版面完成後重試。');
-        }
+        // 三組各自一層熱力圖:其他機場維持原本的藍黃紅漸層,樞紐固定紅色、重點固定黃色
+        const heatOpts = { radius: 25, blur: 15, maxZoom: 10 };
+        const solid = c => ({ 0.1: c, 1.0: c });
+        const layers = [];
+        if (heatOther.length) layers.push(L.heatLayer(heatOther, { ...heatOpts, gradient: { 0.2: '#3b82f6', 0.5: '#eab308', 0.8: '#ef4444' } }));
+        if (heatKey.length) layers.push(L.heatLayer(heatKey, { ...heatOpts, gradient: solid(airportColor('ICN')) }));
+        if (heatHub.length) layers.push(L.heatLayer(heatHub, { ...heatOpts, gradient: solid(airportColor('TPE')) }));
+        heatLayer = L.layerGroup(layers).addTo(map);
       }
       perfMark('熱力圖完成');
 
@@ -2302,45 +2193,49 @@
       }));
     }
 
-    // ===== Firebase 自動匿名驗證（不再顯示 Google 登入畫面）=====
-    // 保留既有瀏覽器已登入的 Firebase 使用者 UID；沒有登入狀態時自動建立匿名 UID。
-    // 注意：匿名帳號會有自己的 users/{uid} 資料空間，不會自動讀取其他 Google UID 的舊資料。
-    let profileData = null, appStarted = false;
+    // ===== 登入 / 邀請制 =====
+    let profileData = null, appStarted = false, loginMsg = '', setupPrompted = false;
 
-    function showStartupError(error) {
-      console.error('Firebase 自動驗證失敗:', error);
-      let panel = document.getElementById('startup-error-panel');
-      if (!panel) {
-        panel = document.createElement('div');
-        panel.id = 'startup-error-panel';
-        panel.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;font-family:Arial,sans-serif;';
-        const card = document.createElement('div');
-        card.style.cssText = 'max-width:420px;padding:24px;border:1px solid #cbd5e1;border-radius:16px;background:white;color:#334155;box-shadow:0 12px 32px #0f172a18;';
-        const title = document.createElement('h2');
-        title.textContent = '系統啟動失敗';
-        title.style.cssText = 'font-size:20px;font-weight:700;margin:0 0 10px;';
-        const message = document.createElement('p');
-        message.id = 'startup-error-message';
-        message.style.cssText = 'font-size:14px;line-height:1.6;margin:0;';
-        const hint = document.createElement('p');
-        hint.textContent = '請至 Firebase Console → Authentication → Sign-in method，啟用 Anonymous（匿名）登入，並確認 Firestore Security Rules 允許已驗證的匿名使用者存取自己的 users/{uid} 資料。';
-        hint.style.cssText = 'font-size:13px;line-height:1.6;color:#64748b;margin:14px 0 0;';
-        card.append(title, message, hint);
-        panel.append(card);
-        document.body.append(panel);
-      }
-      const message = document.getElementById('startup-error-message');
-      if (message) message.textContent = (error && (error.code || error.message)) ? String(error.code || error.message) : '請檢查網路與 Firebase Authentication 設定。';
+    function showLogin(msg) {
+      document.getElementById('login-overlay').classList.remove('hidden');
+      document.getElementById('login-status').classList.add('hidden');
+      document.getElementById('login-btn').classList.remove('hidden');
+      const err = document.getElementById('login-error');
+      if (msg) { err.textContent = msg; err.classList.remove('hidden'); } else err.classList.add('hidden');
     }
 
-    auth.onAuthStateChanged((user) => {
-      perfMark('Firebase 身分確認');
-      if (user) {
-        currentUser = user;
-        startApp();
-        return;
+    async function signInWithGoogle() {
+      loginMsg = '';
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try { await auth.signInWithPopup(provider); }
+      catch (e) {
+        if (e.code === 'auth/popup-blocked') return showLogin('瀏覽器擋住了登入視窗,請允許此網站的彈出視窗後再試一次。');
+        if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') showLogin('登入失敗(' + (e.code || 'unknown') + '):' + e.message);
       }
-      auth.signInAnonymously().catch(showStartupError);
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      perfMark('登入狀態確認');
+      if (!user) {
+        if (appStarted) return location.reload();
+        let m = loginMsg;
+        try { m = m || sessionStorage.getItem('flightlog_login_msg') || ''; sessionStorage.removeItem('flightlog_login_msg'); } catch (e) {}
+        return showLogin(m);
+      }
+      currentUser = user;
+      startApp(); // 先開始載入資料(畫面仍被登入層蓋住),邀請檢查同時進行,省掉一次等待
+      try {
+        const invite = await db.collection('invites').doc((user.email || '').toLowerCase()).get();
+        if (!invite.exists) throw new Error('not-invited');
+      } catch (e) {
+        console.error('邀請檢查失敗:', e);
+        if (e.message === 'not-invited') loginMsg = '此帳號(' + user.email + ')不在邀請名單上。請確認 invites 裡的文件 ID 與此信箱完全一致(全小寫)。';
+        else loginMsg = '讀取邀請名單失敗(' + (e.code || 'unknown') + '):' + e.message;
+        try { sessionStorage.setItem('flightlog_login_msg', loginMsg); } catch (e2) {}
+        return auth.signOut();
+      }
+      perfMark('邀請檢查完成');
+      document.getElementById('login-overlay').classList.add('hidden');
     });
 
     function startApp() {
@@ -2352,7 +2247,6 @@
       initAvatar();
       initResume();
       initCropEvents();
-      initMobileMenu();
       initReportDrop();
       applyTheme();
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStats(); });
@@ -2755,31 +2649,6 @@
       if (t === 'gc') return '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200">大圓</span>';
       if (t === 'real') return '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">現實</span>';
       return '<span class="text-xs text-slate-400">未紀錄</span>';
-    }
-
-    // ===== 手機版「功能」選單 =====
-    function closeMobileMenu() {
-      document.getElementById('m-menu').classList.add('hidden');
-      document.getElementById('m-menu-btn').setAttribute('aria-expanded', 'false');
-    }
-    function toggleMobileMenu(e) {
-      if (e) e.stopPropagation();
-      const m = document.getElementById('m-menu'), b = document.getElementById('m-menu-btn');
-      if (!m.classList.contains('hidden')) return closeMobileMenu();
-      m.classList.remove('hidden');
-      const r = b.getBoundingClientRect(), w = m.offsetWidth;
-      m.style.top = (r.bottom + 6) + 'px';
-      m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
-      b.setAttribute('aria-expanded', 'true');
-    }
-    function initMobileMenu() {
-      document.addEventListener('click', (e) => {
-        const m = document.getElementById('m-menu');
-        if (m.classList.contains('hidden') || m.contains(e.target) || document.getElementById('m-menu-btn').contains(e.target)) return;
-        closeMobileMenu();
-      });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
-      window.addEventListener('resize', closeMobileMenu);
     }
 
     // ===== 共用:視窗關閉動畫 / 手機版頭像 =====
