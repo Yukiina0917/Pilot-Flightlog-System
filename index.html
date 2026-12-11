@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Cathay Pacific FlightLog System</title>
-  <link rel="icon" type="image/x-icon" href="https://upload.wikimedia.org/wikipedia/en/thumb/1/17/Cathay_Pacific_logo.svg/300px-Cathay_Pacific_logo.svg.png">
+  <link rel="icon" type="image/x-icon" href="https://upload.wikimedia.org/wikipedia/en/1/17/Cathay_Pacific_logo.svg">
   <!-- 📱 加入主畫面 (PWA) 設定 -->
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -134,6 +134,12 @@
       transform-origin: top right;
       animation: dropdownIn .2s cubic-bezier(.34, 1.3, .64, 1) both;
     }
+    #sys-menu:not(.hidden) {
+      transform-origin: top right;
+      animation: dropdownIn .2s cubic-bezier(.34, 1.3, .64, 1) both;
+    }
+    .sys-menu-chev { transition: transform .2s ease; }
+    #sys-menu-btn[aria-expanded="true"] .sys-menu-chev { transform: rotate(180deg); }
     /* 選單展開時箭頭翻轉 */
     .export-chev { transition: transform .2s ease; }
     button:has(+ #export-dropdown:not(.hidden)) .export-chev { transform: rotate(180deg); }
@@ -273,7 +279,7 @@
   <header id="app-header" class="sticky top-0 z-30 bg-white text-slate-800 border-b border-slate-200 px-6 py-3 shrink-0 shadow-sm h-[80px]" style="border-bottom: 3px solid var(--cx-jade);">
     <div id="app-header-inner" class="max-w-[98vw] mx-auto flex items-center justify-between gap-4">
       <a href="#" class="flex items-center gap-3 hover:opacity-80 transition-opacity shrink-0">
-        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/1/17/Cathay_Pacific_logo.svg/300px-Cathay_Pacific_logo.svg.png" alt="Cathay Pacific Logo" class="h-9 w-auto max-w-[220px] object-contain">
+        <img src="https://upload.wikimedia.org/wikipedia/en/1/17/Cathay_Pacific_logo.svg" alt="Cathay Pacific Logo" class="h-9 w-auto max-w-[220px] object-contain">
         <span class="text-xl font-bold tracking-wide text-slate-900 hidden lg:inline">FlightLog System</span>
       </a>
 
@@ -378,71 +384,59 @@
       <div id="right-col" class="flex-1 min-w-0 flex flex-col gap-4 h-full overflow-hidden">
         <!-- 國泰改版：數據總覽（由現有飛行紀錄即時計算，不寫死數字） -->
         <div id="overview-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">總飛行時數</p>
-            <p id="ov-hours" class="text-xl font-bold mt-0.5" style="color: var(--cx-jade);">—</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">依飛行紀錄加總</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3 py-2">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">總航班數</p>
-            <p id="ov-flights" class="text-xl font-bold mt-0.5" style="color: var(--cx-jade);">—</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">全部飛行紀錄</p>
+            <p id="ov-flights" class="text-lg font-bold" style="color: var(--cx-jade);">—</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">去過國家 / 地區</p>
-            <p id="ov-countries" class="text-xl font-bold mt-0.5" style="color: var(--cx-jade);">—</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">依機場對照表統計</p>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3 py-2">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">總飛行時數</p>
+            <p id="ov-hours" class="text-lg font-bold" style="color: var(--cx-jade);">—</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">最常飛航線</p>
-            <p id="ov-toproute" class="text-xl font-bold mt-0.5 truncate" style="color: var(--cx-jade);">—</p>
-            <p id="ov-toproute-count" class="text-[11px] text-slate-400 mt-0.5"></p>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3 py-2">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">年度目標達成率</p>
+            <p id="ov-goal" class="text-lg font-bold" style="color: var(--cx-jade);">—</p>
+            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1"><div id="ov-goal-bar" class="h-full rounded-full" style="width:0%;background:#006564;"></div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3 py-2">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">近一周飛行時數</p>
+            <p id="ov-week" class="text-lg font-bold" style="color: var(--cx-jade);">—</p>
           </div>
         </div>
         
-        <!-- 右上：控制面板 / 按鈕區 -->
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-              <i data-lucide="sliders" class="w-5 h-5" style="color: #006564;"></i>
-              <span>控制面板 / 系統操作</span>
-            </h2>
-            <p class="text-xs text-slate-500 max-sm:hidden">在此快速新增飛行日誌紀錄或進行多格式（CSV / JSON）數據備份與匯入。</p>
-          </div>
-
-          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            <!-- 新增飛行紀錄按鈕 -->
-            <button onclick="openCreateModal()" class="ctl-btn flex-1 sm:flex-none max-sm:flex-none max-sm:w-full text-white font-semibold py-2.5 px-5 rounded-xl shadow-md transition-all hover:opacity-90 flex items-center justify-center gap-2 text-sm whitespace-nowrap" style="background-color: #006564;">
+        <!-- 國泰改版：系統操作收進漢堡選單（節省畫面空間，功能與原本相同） -->
+        <div class="relative shrink-0 self-end">
+          <button type="button" id="sys-menu-btn" onclick="toggleSysMenu(event)" class="ctl-btn flex items-center gap-2 text-white font-semibold py-2 px-4 rounded-xl shadow-md text-sm whitespace-nowrap" style="background-color: #006564;" aria-haspopup="true" aria-expanded="false" title="系統操作">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+            <span>系統操作</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 sys-menu-chev"></i>
+          </button>
+          <div id="sys-menu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 p-2">
+            <button onclick="closeSysMenu(); openCreateModal()" class="w-full text-white font-semibold py-2.5 px-4 rounded-xl shadow-md transition-all hover:opacity-90 flex items-center gap-2 text-sm whitespace-nowrap" style="background-color: #006564;">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
               <span>新增飛行紀錄</span>
             </button>
-
-            <button onclick="openStats()" class="ctl-btn max-sm:w-full bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 font-semibold py-2.5 px-5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm whitespace-nowrap">
+            <button onclick="closeSysMenu(); openStats()" class="w-full mt-2 bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 font-semibold py-2.5 px-4 rounded-xl shadow-md flex items-center gap-2 text-sm whitespace-nowrap">
               <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
               <span>統計</span>
             </button>
-
-            <!-- 多格式匯出選單 -->
-            <div class="relative inline-block text-left max-sm:flex-1">
-              <button onclick="toggleExportMenu()" class="ctl-btn max-sm:w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap">
+            <div class="relative mt-2">
+              <button onclick="toggleExportMenu()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md text-sm flex items-center gap-2 transition-colors whitespace-nowrap">
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span>匯出資料</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 export-chev"></i>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 export-chev ml-auto"></i>
               </button>
-              <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-lg border border-slate-200 z-50 overflow-hidden py-1">
-                <button onclick="exportToCSV()" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
+              <div id="export-dropdown" class="hidden absolute right-0 top-full mt-2 w-36 bg-white rounded-xl shadow-lg border border-slate-200 z-50 overflow-hidden py-1">
+                <button onclick="closeSysMenu(); exportToCSV()" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
                   <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
                   <span>匯出 CSV</span>
                 </button>
-                <button onclick="exportToJSON()" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
+                <button onclick="closeSysMenu(); exportToJSON()" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
                   <i data-lucide="file-json" class="w-4 h-4 text-teal-600"></i>
                   <span>匯出 JSON</span>
                 </button>
               </div>
             </div>
-
-            <!-- 多格式匯入按鈕 (支援 CSV / JSON) -->
-            <label class="ctl-btn max-sm:flex-1 bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap">
+            <label onclick="closeSysMenu()" class="mt-2 w-full bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md text-sm flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap">
               <i data-lucide="upload" class="w-4 h-4"></i>
               <span>匯入資料</span>
               <input type="file" id="data-file-input" accept=".csv, .json" class="hidden" onchange="importFromFile(event)">
@@ -587,7 +581,7 @@
   <!-- 登入畫面 -->
   <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background-color: var(--cx-mint);">
     <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-8 shadow-xl text-center">
-      <img src="https://upload.wikimedia.org/wikipedia/en/thumb/1/17/Cathay_Pacific_logo.svg/300px-Cathay_Pacific_logo.svg.png" alt="Cathay Pacific" class="h-10 w-auto mx-auto mb-3">
+      <img src="https://upload.wikimedia.org/wikipedia/en/1/17/Cathay_Pacific_logo.svg" alt="Cathay Pacific" class="h-10 w-auto mx-auto mb-3">
       <div class="text-2xl font-bold text-slate-800 mb-1">Cathay Pacific FlightLog</div>
       <p class="text-sm text-slate-500 mb-6">請登入受邀的 Google 帳號</p>
       <p id="login-status" class="text-sm text-slate-400 mb-4">載入中...</p>
@@ -1180,6 +1174,7 @@
       ucol("settings").doc("profile").onSnapshot((doc) => {
         profileData = doc.exists ? doc.data() : null;
         applyProfile();
+        renderOverviewStrip(); // 個人資料（含年度目標）可能比飛行紀錄晚到，載入後重算總覽
         const remote = (doc.exists && doc.data().avatar) ? doc.data().avatar : '';
         // 雲端沒資料時,保留本機快取(例如先前只存在本機的情況)
         if (!remote && currentAvatar && !doc.exists) return;
@@ -1405,8 +1400,9 @@
       });
 
       // 不使用 noWrap:底圖圖磚會自動重複,才能在 -180°~-30° 之外顯示 180°~330° 的美洲
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
         maxZoom: 19
       }).addTo(map);
 
@@ -1978,21 +1974,23 @@
     }
     function renderOverviewStrip() {
       const totalHours = flights.reduce((sum, f) => sum + (Number(f.flight_hours) || 0), 0);
-      const countries = new Set();
-      const routes = {};
-      flights.forEach(f => {
-        if (f.departure_iata && AIRPORT_COUNTRY[f.departure_iata]) countries.add(AIRPORT_COUNTRY[f.departure_iata]);
-        if (f.destination_iata && AIRPORT_COUNTRY[f.destination_iata]) countries.add(AIRPORT_COUNTRY[f.destination_iata]);
-        const r = (f.departure_iata || '—') + ' → ' + (f.destination_iata || '—');
-        routes[r] = (routes[r] || 0) + 1;
-      });
-      const topRoute = Object.entries(routes).sort((a, b) => b[1] - a[1])[0];
+      // 年度目標達成率：與 goalHtml() 同一邏輯，目標取 profileData.goals[今年]，已完成取今年 flight_date 的時數加總
+      const nowY = String(new Date().getFullYear());
+      const goal = Number(((profileData || {}).goals || {})[nowY]) || 0;
+      const done = flights.filter(f => (f.flight_date || '').startsWith(nowY)).reduce((s, f) => s + (Number(f.flight_hours) || 0), 0);
+      // 近一周飛行時數：含今天在內的最近 7 天（本地日期，flight_date 為 YYYY-MM-DD 字串比對）
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 6);
+      const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const startStr = fmtDate(weekAgo), endStr = fmtDate(today);
+      const weekHours = flights.filter(f => (f.flight_date || '') >= startStr && (f.flight_date || '') <= endStr).reduce((s, f) => s + (Number(f.flight_hours) || 0), 0);
       const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setText('ov-hours', formatHoursToHM(totalHours));
       setText('ov-flights', String(flights.length));
-      setText('ov-countries', String(countries.size));
-      setText('ov-toproute', topRoute ? topRoute[0] : '—');
-      setText('ov-toproute-count', topRoute ? topRoute[1] + ' 次' : '');
+      setText('ov-hours', formatHoursToHM(totalHours));
+      setText('ov-goal', goal ? Math.round(done / goal * 100) + '%' : '未設定');
+      const bar = document.getElementById('ov-goal-bar');
+      if (bar) bar.style.width = goal ? Math.min(100, done / goal * 100) + '%' : '0%';
+      setText('ov-week', formatHoursToHM(weekHours));
     }
 
     function formatAirport(iata, icao) {
@@ -2133,6 +2131,30 @@
       const dropdown = document.getElementById('export-dropdown');
       dropdown.classList.toggle('hidden');
     }
+
+    // 國泰改版：漢堡選單（系統操作）開關；點選單外部自動關閉
+    function toggleSysMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('sys-menu');
+      if (!menu) return;
+      menu.classList.toggle('hidden');
+      const btn = document.getElementById('sys-menu-btn');
+      if (btn) btn.setAttribute('aria-expanded', menu.classList.contains('hidden') ? 'false' : 'true');
+    }
+    function closeSysMenu() {
+      const menu = document.getElementById('sys-menu');
+      if (menu) menu.classList.add('hidden');
+      const btn = document.getElementById('sys-menu-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+    window.addEventListener('click', (e) => {
+      const menu = document.getElementById('sys-menu');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !e.target.closest('#sys-menu-btn')) {
+        menu.classList.add('hidden');
+        const btn = document.getElementById('sys-menu-btn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    });
 
     // 點擊選單外部自動關閉下拉選單
     window.addEventListener('click', (e) => {
