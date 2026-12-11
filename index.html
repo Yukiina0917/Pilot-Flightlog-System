@@ -405,18 +405,8 @@
           </div>
         </div>
         
-        <!-- 國泰改版：搜尋、排序、卡片/表格切換（系統操作漢堡按鈕併入此列，不另佔一行） -->
+        <!-- 國泰改版：卡片/表格切換（系統操作漢堡按鈕併入此列，不另佔一行） -->
         <div class="relative bg-white rounded-2xl border border-slate-200 p-3 shadow-sm shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
-            <input id="flight-search" type="search" placeholder="搜尋航線、機型、日期…" aria-label="搜尋飛行紀錄" class="flex-1 min-w-0 bg-transparent text-sm text-slate-800 focus:outline-none placeholder:text-slate-400" oninput="onFlightSearch(this.value)">
-          </div>
-          <select id="flight-sort" aria-label="排序方式" onchange="onFlightSort(this.value)" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2.5 focus:outline-none cursor-pointer">
-            <option value="date-desc">日期：最新優先</option>
-            <option value="date-asc">日期：最舊優先</option>
-            <option value="hours-desc">飛行時間：最長優先</option>
-            <option value="hours-asc">飛行時間：最短優先</option>
-          </select>
           <div class="flex rounded-xl border border-slate-300 overflow-hidden shrink-0" role="group" aria-label="檢視方式">
             <button type="button" id="view-cards-btn" onclick="setFlightView('cards')" class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-semibold bg-[#006564] text-white">卡片</button>
             <button type="button" id="view-table-btn" onclick="setFlightView('table')" class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-semibold bg-white text-slate-700">表格</button>
@@ -821,8 +811,6 @@
 
   <script>
     let flights = [];
-    let flightSearchQuery = '';
-    let flightSort = 'date-desc';
     let flightView = 'cards';
     let selectedFilterDate = '';
     let selectedFilterDep = '';
@@ -1947,9 +1935,6 @@
       selectedFilterDate = '';
       selectedFilterDep = '';
       selectedFilterDest = '';
-      flightSearchQuery = '';
-      const sq = document.getElementById('flight-search');
-      if (sq) sq.value = '';
       const d = document.getElementById('date-search-input');
       if (d) d.value = '';
       ['reset-date-btn', 'reset-dep-btn', 'reset-dest-btn'].forEach(id => {
@@ -1959,9 +1944,7 @@
       renderFlights();
     }
 
-    // ===== 國泰改版：搜尋 / 排序 / 卡片-表格切換 / 數據總覽 =====
-    function onFlightSearch(v) { flightSearchQuery = (v || '').trim().toLowerCase(); renderFlights(); }
-    function onFlightSort(v) { flightSort = v || 'date-desc'; renderFlights(); }
+    // ===== 國泰改版：卡片-表格切換 / 數據總覽 =====
     function setFlightView(v) { flightView = v; applyFlightView(); }
     function applyFlightView() {
       const tableWrap = document.getElementById('flight-table-wrap');
@@ -2033,17 +2016,9 @@
         return matchDate && matchDep && matchDest;
       });
 
-      // 國泰改版：搜尋（航線 / 機型 / 日期）+ 排序，套用在卡片與表格兩種檢視
-      if (flightSearchQuery) {
-        const q = flightSearchQuery;
-        filteredFlights = filteredFlights.filter(f => [f.departure_iata, f.departure_icao, f.destination_iata, f.destination_icao, f.aircraft_type, f.flight_date, (f.departure_iata || '') + '-' + (f.destination_iata || ''), (f.departure_iata || '') + ' → ' + (f.destination_iata || '')].join(' ').toLowerCase().includes(q));
-      }
+      // 排序固定為日期最新優先（搜尋列與排序選單已於第 8 輪移除）
       const byDate = (a, b) => String(a.flight_date || '').localeCompare(String(b.flight_date || ''));
-      const byHours = (a, b) => (Number(a.flight_hours) || 0) - (Number(b.flight_hours) || 0);
-      if (flightSort === 'date-asc') filteredFlights.sort(byDate);
-      else if (flightSort === 'hours-desc') filteredFlights.sort((a, b) => byHours(b, a));
-      else if (flightSort === 'hours-asc') filteredFlights.sort(byHours);
-      else filteredFlights.sort((a, b) => byDate(b, a));
+      filteredFlights.sort((a, b) => byDate(b, a));
 
       filteredFlights.forEach(f => {
         const tr = document.createElement('tr');
