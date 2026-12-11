@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Cathay Pacific FlightLog System</title>
-  <link rel="icon" type="image/x-icon" href="https://upload.wikimedia.org/wikipedia/en/1/17/Cathay_Pacific_logo.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <!-- 📱 加入主畫面 (PWA) 設定 -->
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -1399,13 +1399,11 @@
       });
 
       // 不使用 noWrap:底圖圖磚會自動重複,才能在 -180°~-30° 之外顯示 180°~330° 的美洲
-      // 底圖：Esri Canvas World Light Gray（免 API Key，淺色配合國泰主題；注意 Esri 圖磚順序是 {z}/{y}/{x}）
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
-        maxZoom: 16
-      }).addTo(map);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16
+      // 底圖：Esri World Street Map（免 API Key，彩色街道圖；注意 Esri 圖磚順序是 {z}/{y}/{x}）
+      // 街道圖本身已有地名，不需要另外疊 Light Gray Reference 層
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012',
+        maxZoom: 19
       }).addTo(map);
 
       routeLayerGroup = L.layerGroup().addTo(map);
