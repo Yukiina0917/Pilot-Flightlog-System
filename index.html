@@ -186,6 +186,12 @@
     .m-details summary { list-style: none; }
     .m-details summary::-webkit-details-marker { display: none; }
     .m-details[open] .m-chev { transform: rotate(180deg); }
+    /* 第 9 輪：隨機回顧高亮 */
+    .flight-card { transition: box-shadow .3s ease; }
+    .flight-card.r9-flash { box-shadow: 0 0 0 3px #006564, 0 10px 28px rgba(0,101,100,.28); }
+    /* 第 9 輪：回到頂部浮動按鈕（預設隱藏，捲動後才出現） */
+    #back-to-top { opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .25s ease, transform .25s ease; }
+    #back-to-top.r9-show { opacity: 1; pointer-events: auto; transform: translateY(0); }
     .m-chev { transition: transform .2s; }
 
     @media (max-width: 1023px) {
@@ -428,6 +434,19 @@
                 <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                 <span>統計</span>
               </button>
+              <!-- 第 9 輪：分享戰績卡 / 隨機回顧 / 最常飛航線 -->
+              <button onclick="closeSysMenu(); openShareCard()" class="w-full mt-2 bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 font-semibold py-2.5 px-4 rounded-xl shadow-md flex items-center gap-2 text-sm whitespace-nowrap">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                <span>分享戰績卡</span>
+              </button>
+              <button onclick="closeSysMenu(); randomFlightReview()" class="w-full mt-2 bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 font-semibold py-2.5 px-4 rounded-xl shadow-md flex items-center gap-2 text-sm whitespace-nowrap">
+                <i data-lucide="shuffle" class="w-4 h-4"></i>
+                <span>隨機回顧</span>
+              </button>
+              <button onclick="closeSysMenu(); openTopRoutes()" class="w-full mt-2 bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 font-semibold py-2.5 px-4 rounded-xl shadow-md flex items-center gap-2 text-sm whitespace-nowrap">
+                <i data-lucide="route" class="w-4 h-4"></i>
+                <span>最常飛航線</span>
+              </button>
               <div class="relative mt-2">
                 <button onclick="toggleExportMenu()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md text-sm flex items-center gap-2 transition-colors whitespace-nowrap">
                   <i data-lucide="download" class="w-4 h-4"></i>
@@ -568,6 +587,75 @@
       </div>
     </div>
   </div>
+
+  <!-- 第 9 輪：分享戰績卡 Modal -->
+  <div id="share-modal" onclick="if(event.target===this)closeShareCard()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-start justify-center p-4 max-sm:p-2 overflow-y-auto">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 max-sm:p-4 shadow-2xl my-6 max-sm:my-2">
+      <div class="flex items-center justify-between gap-3 mb-4 border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <i data-lucide="share-2" class="w-5 h-5" style="color: #006564;"></i><span>分享戰績卡</span>
+        </h3>
+        <button type="button" class="text-slate-400 hover:text-slate-600" onclick="closeShareCard()" title="關閉"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <!-- 戰績卡預覽 -->
+      <div id="share-card-preview" class="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+        <div class="px-5 py-5 text-center text-white" style="background-color: #006564;">
+          <div class="text-xl font-bold tracking-wide">CATHAY PACIFIC</div>
+          <div class="text-xs font-medium mt-1 opacity-80">FlightLog System · 飛行戰績</div>
+        </div>
+        <div class="bg-[#F2F8F7] px-5 py-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-white border border-slate-200 px-3 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">總航班數</div>
+              <div id="sc-flights" class="text-2xl font-bold mt-0.5" style="color:#006564;">—</div>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 px-3 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">總飛行時數</div>
+              <div id="sc-hours" class="text-2xl font-bold mt-0.5" style="color:#006564;">—</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mt-3">
+            <div class="rounded-xl bg-white border border-slate-200 px-2 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">去過國家數</div>
+              <div id="sc-countries" class="text-xl font-bold mt-0.5" style="color:#006564;">—</div>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 px-2 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">年度目標達成率</div>
+              <div id="sc-goal" class="text-xl font-bold mt-0.5" style="color:#006564;">—</div>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 px-2 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">最常飛機型</div>
+              <div id="sc-type" class="text-xl font-bold mt-0.5 truncate" style="color:#006564;">—</div>
+            </div>
+          </div>
+          <div class="text-center text-[11px] text-slate-400 mt-4">Cathay Pacific FlightLog System</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3 mt-4">
+        <button type="button" onclick="downloadShareCard()" class="px-3 py-2 rounded-lg text-xs font-semibold text-white flex items-center gap-1.5" style="background-color: #006564;"><i data-lucide="download" class="w-3.5 h-3.5"></i>下載圖片</button>
+        <button type="button" onclick="closeShareCard()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第 9 輪：最常飛航線 Top 5 面板 -->
+  <div id="top-routes-modal" onclick="if(event.target===this)closeTopRoutes()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-start justify-center p-4 max-sm:p-2 overflow-y-auto">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 max-sm:p-4 shadow-2xl my-6 max-sm:my-2">
+      <div class="flex items-center justify-between gap-3 mb-4 border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <i data-lucide="route" class="w-5 h-5" style="color: #006564;"></i><span>最常飛航線 Top 5</span>
+        </h3>
+        <button type="button" class="text-slate-400 hover:text-slate-600" onclick="closeTopRoutes()" title="關閉"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="top-routes-body" class="space-y-2"></div>
+      <div class="text-center text-[11px] text-slate-400 mt-4">點任一航線，可篩出該航線的飛行紀錄</div>
+    </div>
+  </div>
+
+  <!-- 第 9 輪：回到頂部浮動按鈕 -->
+  <button type="button" id="back-to-top" onclick="scrollBackToTop()" title="回到頂部" class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full shadow-lg flex items-center justify-center text-white" style="background-color: #006564;">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
 
   <!-- 登入畫面 -->
   <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background-color: var(--cx-mint);">
@@ -1855,7 +1943,7 @@
         </div>`;
 
       return `
-        <div class="flight-card bg-white border border-slate-200 rounded-2xl shadow-sm p-3">
+        <div class="flight-card bg-white border border-slate-200 rounded-2xl shadow-sm p-3" data-id="${f.id}">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-medium text-slate-500">${f.flight_date || '—'}</span>
@@ -2140,6 +2228,167 @@
         dropdown.classList.add('hidden');
       }
     });
+
+    // ===== 第 9 輪：分享戰績卡 / 隨機回顧 / 最常飛航線 / 回到頂部 =====
+    function shareCardData() {
+      const total = flights.length;
+      const totalHours = flights.reduce((s, f) => s + (Number(f.flight_hours) || 0), 0);
+      const countries = new Set();
+      flights.forEach(f => {
+        [(f.departure_iata || '').toUpperCase(), (f.destination_iata || '').toUpperCase()].forEach(c => {
+          const name = AIRPORT_COUNTRY[c];
+          if (name && name !== '未知地區') countries.add(name);
+        });
+      });
+      const nowY = String(new Date().getFullYear());
+      const goal = Number(((profileData || {}).goals || {})[nowY]) || 0;
+      const done = flights.filter(f => (f.flight_date || '').startsWith(nowY)).reduce((s, f) => s + (Number(f.flight_hours) || 0), 0);
+      const goalText = goal ? Math.round(done / goal * 100) + '%' : '未設定';
+      const typeCount = {};
+      flights.forEach(f => { const t = f.aircraft_type || '未知'; typeCount[t] = (typeCount[t] || 0) + 1; });
+      const topType = Object.entries(typeCount).sort((a, b) => b[1] - a[1])[0];
+      return { total, totalHours, countries: countries.size, goalText, topType: topType ? topType[0] : '—', topTypeCount: topType ? topType[1] : 0 };
+    }
+    function openShareCard() {
+      const d = shareCardData();
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('sc-flights', String(d.total));
+      set('sc-hours', formatHoursToHM(d.totalHours));
+      set('sc-countries', String(d.countries));
+      set('sc-goal', d.goalText);
+      set('sc-type', d.topType + (d.topTypeCount ? ' · ' + d.topTypeCount + ' 趟' : ''));
+      document.getElementById('share-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeShareCard() { animClose('share-modal'); }
+    function downloadShareCard() {
+      const d = shareCardData();
+      const W = 900, H = 1125;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      const font = (w, s) => `${w} ${s}px "DM Sans", "Microsoft JhengHei", sans-serif`;
+      const rr = (px, py, pw, ph, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + pw, py, px + pw, py + ph, r); x.arcTo(px + pw, py + ph, px, py + ph, r); x.arcTo(px, py + ph, px, py, r); x.arcTo(px, py, px + pw, py, r); x.closePath(); };
+      const fitText = (text, maxW, startSize, weight) => { let s = startSize; x.font = font(weight, s); while (s > 20 && x.measureText(text).width > maxW) { s -= 2; x.font = font(weight, s); } };
+      // 背景 + 頂部綠帶
+      x.fillStyle = '#F2F8F7'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#006564'; x.fillRect(0, 0, W, 300);
+      x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = font(800, 62); x.fillText('CATHAY PACIFIC', W / 2, 118);
+      x.font = font(600, 32); x.fillText('FlightLog System · 飛行戰績', W / 2, 182);
+      x.fillStyle = 'rgba(255,255,255,0.8)'; x.font = font(500, 26);
+      x.fillText(new Date().getFullYear() + ' 飛行回顧', W / 2, 238);
+      // 兩張大卡：總航班數 / 總飛行時數
+      const bigCard = (px, label, value) => {
+        x.fillStyle = '#FFFFFF'; rr(px, 340, 390, 210, 24); x.fill();
+        x.fillStyle = '#64748B'; x.font = font(600, 26); x.fillText(label, px + 195, 400);
+        x.fillStyle = '#006564'; x.font = font(800, 72); x.fillText(value, px + 195, 480);
+      };
+      bigCard(40, '總航班數', String(d.total));
+      bigCard(470, '總飛行時數', formatHoursToHM(d.totalHours));
+      // 三張小卡：去過國家數 / 年度目標達成率 / 最常飛機型
+      const smallCard = (px, label, value) => {
+        x.fillStyle = '#FFFFFF'; rr(px, 580, 260, 190, 24); x.fill();
+        x.fillStyle = '#64748B'; x.font = font(600, 23); x.fillText(label, px + 130, 632);
+        x.fillStyle = '#006564'; fitText(value, 220, 48, 800); x.fillText(value, px + 130, 700);
+      };
+      smallCard(40, '去過國家數', String(d.countries));
+      smallCard(320, '年度目標達成率', d.goalText);
+      smallCard(600, '最常飛機型', d.topType + (d.topTypeCount ? ' ' + d.topTypeCount + '趟' : ''));
+      // 頁尾
+      x.fillStyle = '#94A3B8'; x.font = font(500, 26);
+      x.fillText('Cathay Pacific FlightLog System', W / 2, 1060);
+      const date = new Date();
+      const fname = `flightlog-share-${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}.png`;
+      c.toBlob(b => {
+        if (!b) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b); a.download = fname; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+    }
+
+    // 目前畫面上看得到的航班（與 renderFlights 同一套日期/出發地/目的地篩選）
+    function currentFilteredFlights() {
+      return flights.filter(f => {
+        if (selectedFilterDate && f.flight_date !== selectedFilterDate) return false;
+        if (selectedFilterDep) {
+          const iata = (f.departure_iata || '').toUpperCase(), icao = (f.departure_icao || '').toUpperCase();
+          if (!iata.includes(selectedFilterDep) && !icao.includes(selectedFilterDep)) return false;
+        }
+        if (selectedFilterDest) {
+          const iata = (f.destination_iata || '').toUpperCase(), icao = (f.destination_icao || '').toUpperCase();
+          if (!iata.includes(selectedFilterDest) && !icao.includes(selectedFilterDest)) return false;
+        }
+        return true;
+      });
+    }
+    function randomFlightReview() {
+      const list = currentFilteredFlights();
+      if (!list.length) return;
+      const pick = list[Math.floor(Math.random() * list.length)];
+      setFlightView('cards');
+      requestAnimationFrame(() => {
+        const card = document.querySelector(`#flight-card-list .flight-card[data-id="${pick.id}"]`);
+        if (!card) return;
+        const det = card.querySelector('details.m-details');
+        if (det) det.open = true;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.remove('r9-flash'); void card.offsetWidth; card.classList.add('r9-flash');
+        clearTimeout(window.__r9FlashTimer);
+        window.__r9FlashTimer = setTimeout(() => card.classList.remove('r9-flash'), 3500);
+      });
+    }
+
+    function openTopRoutes() {
+      const routes = {};
+      flights.forEach(f => {
+        const d = (f.departure_iata || '').toUpperCase(), a = (f.destination_iata || '').toUpperCase();
+        if (!d || !a) return;
+        const k = d + ' → ' + a;
+        const r = routes[k] || (routes[k] = { dep: d, dest: a, n: 0, hours: 0 });
+        r.n++; r.hours += Number(f.flight_hours) || 0;
+      });
+      const top = Object.values(routes).sort((a, b) => b.n - a.n || b.hours - a.hours).slice(0, 5);
+      const body = document.getElementById('top-routes-body');
+      body.innerHTML = top.length ? top.map((r, i) => `
+        <button type="button" onclick="applyTopRoute('${r.dep}', '${r.dest}')" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-left transition-colors">
+          <span class="w-7 h-7 shrink-0 rounded-full text-white text-sm font-bold flex items-center justify-center" style="background:#006564;">${i + 1}</span>
+          <span class="flex-1 min-w-0">
+            <span class="block font-bold text-slate-800">${r.dep} → ${r.dest}</span>
+            <span class="block text-xs text-slate-400 mt-0.5">總飛行時數 ${formatHoursToHM(r.hours)}</span>
+          </span>
+          <span class="shrink-0 text-sm font-bold" style="color:#006564;">${r.n} 次</span>
+        </button>`).join('') : '<p class="text-sm text-slate-400 text-center py-8">尚無飛行紀錄</p>';
+      document.getElementById('top-routes-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeTopRoutes() { animClose('top-routes-modal'); }
+    function applyTopRoute(dep, dest) {
+      selectedFilterDep = dep; selectedFilterDest = dest;
+      const b1 = document.getElementById('reset-dep-btn'); if (b1) b1.classList.remove('hidden');
+      const b2 = document.getElementById('reset-dest-btn'); if (b2) b2.classList.remove('hidden');
+      closeTopRoutes();
+      renderFlights();
+    }
+
+    // 回到頂部：真正捲動的是卡片列表 / 表格容器（body 為 h-screen overflow-hidden，window 不捲動）
+    function scrollBackToTop() {
+      const active = flightView === 'table' ? document.getElementById('flight-table-wrap') : document.getElementById('flight-card-list');
+      if (active) active.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function initBackToTop() {
+      const btn = document.getElementById('back-to-top');
+      if (!btn) return;
+      const onScroll = () => {
+        const active = flightView === 'table' ? document.getElementById('flight-table-wrap') : document.getElementById('flight-card-list');
+        btn.classList.toggle('r9-show', !!(active && active.scrollTop > 300));
+      };
+      ['flight-card-list', 'flight-table-wrap'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('scroll', onScroll, { passive: true });
+      });
+    }
+    initBackToTop();
 
     // 匯出功能 - CSV
     function exportToCSV() {
@@ -3181,6 +3430,7 @@
         + statSection('機場排行(起降次數)', topAirports.map(([c, n]) => statRow(c, n / topAirports[0][1] * 100, n + ' 次')).join(''))
         + statSection('最常飛的航線', topRoutes.map(([r, n]) => statRow(r, n / topRoutes[0][1] * 100, n + ' 次')).join(''))
         + statSection('最長 / 最短航程', '<div id="stats-distance" class="text-xs text-slate-400">計算中...</div>')
+        + statSection('飛行里程', '<div id="stats-mileage" class="text-xs text-slate-400">計算中...</div>')
         + statSection('累計成就(不受年份篩選影響)', achievementsHtml());
 
       // 航程距離(用機場座標算大圓距離;查不到座標的航線會略過)
@@ -3189,6 +3439,23 @@
       await Promise.all(codes.map(async c => { try { coords[c] = await fetchAirportCoords(c); } catch (e) {} }));
       if (myToken !== statsToken) return;
       const dists = Object.keys(routeCount).map(r => { const [a, b] = r.split('⇄'); return coords[a] && coords[b] ? { r, km: distKm(coords[a], coords[b]) } : null; }).filter(Boolean).sort((x, y) => y.km - x.km);
+      // 第 9 輪：飛行里程（逐趟加總；最長的一趟以單趟航線計）
+      const mbox = document.getElementById('stats-mileage');
+      if (mbox) {
+        mbox.className = '';
+        let totalKm = 0, longest = null;
+        list.forEach(f => {
+          const a = coords[(f.departure_iata || '').toUpperCase()], b = coords[(f.destination_iata || '').toUpperCase()];
+          if (!a || !b) return;
+          const km = distKm(a, b);
+          totalKm += km;
+          if (!longest || km > longest.km) longest = { r: `${(f.departure_iata || '').toUpperCase()} → ${(f.destination_iata || '').toUpperCase()}`, km };
+        });
+        mbox.innerHTML = totalKm > 0
+          ? `<div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100"><span class="text-slate-500">總飛行里程</span><span class="font-bold" style="color:#006564;">${Math.round(totalKm).toLocaleString()} km</span></div>`
+            + (longest ? `<div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100"><span class="text-slate-500">最長的一趟</span><span class="font-semibold text-slate-700">${longest.r}</span><span class="font-bold" style="color:#006564;">${Math.round(longest.km).toLocaleString()} km</span></div>` : '')
+          : '<p class="text-xs text-slate-400">查不到這些機場的座標,無法計算里程</p>';
+      }
       const box = document.getElementById('stats-distance');
       if (!box) return;
       box.className = '';
