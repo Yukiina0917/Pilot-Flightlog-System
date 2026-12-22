@@ -275,6 +275,11 @@
       body[data-dock="map"] #right-col{display:none!important}
       body[data-dock="map"] #map-panel{height:calc(100dvh - 210px)!important;min-height:420px}
       #flight-card-list .flight-card{width:100%}
+      /* 統計頁（手機）：頁面而非跳窗，可滑動、點別分頁直接切走 */
+      body[data-dock="stats"] #main-area{display:none!important}
+      body[data-dock="stats"] #stats-modal{position:static!important;background:transparent!important;backdrop-filter:none!important;overflow:visible!important;padding:12px 12px calc(104px + env(safe-area-inset-bottom))!important;animation:none!important}
+      body[data-dock="stats"] #stats-modal>div{margin:0 auto!important;animation:none!important}
+      body[data-dock="stats"] #stats-close-btn{display:none!important}
       #back-to-top{bottom:calc(96px + env(safe-area-inset-bottom))!important}
     }
   </style>
@@ -648,7 +653,7 @@
         <div class="flex items-center gap-3">
           <select id="stats-year" onchange="onStatsYearChange(this.value)" class="bg-slate-100 border border-slate-300 text-slate-800 text-sm rounded-md px-2 py-1 focus:outline-none"></select>
           <select id="stats-month" onchange="onStatsMonthChange(this.value)" class="hidden bg-slate-100 border border-slate-300 text-slate-800 text-sm rounded-md px-2 py-1 focus:outline-none"></select>
-          <button type="button" class="text-slate-400 hover:text-slate-600" onclick="closeStats()" title="關閉"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button type="button" id="stats-close-btn" class="text-slate-400 hover:text-slate-600" onclick="closeStats()" title="關閉"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
       </div>
       <div id="stats-body"></div>
@@ -3632,14 +3637,13 @@
     var prevDockTab='home';
     function paintDock(tab){document.querySelectorAll('[data-dock-btn]').forEach(b=>b.classList.toggle('active',b.dataset.dockBtn===tab));}
     function setDockTab(tab){
-      if(tab==='stats'){prevDockTab=document.body.dataset.dock||'home';paintDock('stats');openStats();return;}
+      if(tab==='stats'){document.body.dataset.dock='stats';paintDock('stats');syncHdrH();openStats();window.scrollTo({top:0});return;}
+      var sm=document.getElementById('stats-modal');if(sm&&!sm.classList.contains('hidden')){sm.classList.add('hidden');if(typeof statsToken!=='undefined')statsToken++;}
       document.body.dataset.dock=tab;syncHdrH();
       paintDock(tab);
       window.scrollTo({top:0,behavior:'smooth'});
       if(tab==='map'&&window.map)setTimeout(()=>map.invalidateSize(),80);
     }
-    var _closeStats=closeStats;
-    closeStats=function(){_closeStats();paintDock(prevDockTab);};
   </script>
 </body>
 </html>
