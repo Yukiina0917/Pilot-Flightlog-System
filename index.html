@@ -1737,12 +1737,13 @@
           </div>
         `;
 
+        // 機場小點:固定小半徑,不隨起降次數放大(不要熱力大圓圈);樞紐紅、重點黃、其他綠
         L.circleMarker(coords, {
-          radius: Math.min(4 + stat.total, 12),
+          radius: HUB_AIRPORTS.includes(code) ? 5 : KEY_AIRPORTS.includes(code) ? 4.5 : 3.5,
           fillColor: airportColor(code),
           color: '#ffffff',
-          weight: 2,
-          fillOpacity: 0.9
+          weight: 1.5,
+          fillOpacity: 1
         })
         .bindTooltip(tooltipContent, { direction: 'top', opacity: 0.95 })
         .bindPopup(() => airportDetailHtml(code), { maxWidth: 300 })
