@@ -238,6 +238,7 @@
     /* 手機 Dock */
     #mobile-dock{display:none}
     #home-welcome{display:none}
+    #home-deco{display:none}
     @media (max-width:1023px){
       body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
       #mobile-dock{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid #d7e8e5;border-radius:24px;box-shadow:0 12px 32px rgba(0,68,62,.22);padding:8px 6px;align-items:flex-end;justify-content:space-around}
@@ -253,7 +254,18 @@
       /* 紀錄頁：拿掉系統操作列，開關併入日期篩選列 */
       #records-controls{display:none!important}
       #data-card{overflow:visible!important}
-      #m-filter-row{position:sticky;top:8px;z-index:40;border-radius:14px;box-shadow:0 8px 20px rgba(0,68,62,.14)}
+      /* banner + 篩選列固定頂部，只有下面卡片/表格滑動 */
+      #app-header{position:sticky!important;top:0;z-index:55}
+      #m-filter-row{position:sticky;top:var(--hdr-h,120px);z-index:45;border-radius:0 0 14px 14px;box-shadow:0 8px 20px rgba(0,68,62,.14);order:-1}
+      #flight-table-wrap thead tr{top:calc(var(--hdr-h,120px) + 54px)}
+      /* 首頁排版與裝飾 */
+      body[data-dock="home"] #home-deco{display:block}
+      body[data-dock="home"] #home-welcome{padding:22px 20px;border-radius:28px;position:relative;overflow:hidden}
+      body[data-dock="home"] #overview-strip{gap:12px}
+      body[data-dock="home"] #overview-strip>div{padding:16px 14px;border-radius:20px}
+      body[data-dock="home"] #overview-strip p[id^="ov-"]{font-size:26px;line-height:1.2}
+      .home-route-dot{width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid #008a87;flex:none}
+      .home-route-line{flex:1;border-top:2px dashed #9fd3cd}
       #flight-card-list{overflow:visible!important}
       #flight-table-wrap{max-height:none!important}
       /* 新增/編輯 modal：可滾動、確認鍵不被 Dock 遮住 */
@@ -423,8 +435,14 @@
       <div id="right-col" class="flex-1 min-w-0 flex flex-col gap-4 h-full overflow-hidden">
         <!-- 國泰改版：數據總覽（由現有飛行紀錄即時計算，不寫死數字） -->
         <div id="home-welcome" class="rounded-3xl p-5 text-white shadow-md shrink-0" style="background:linear-gradient(135deg,#008a87,#00443E)">
-          <p id="home-greeting" class="text-xl font-bold">歡迎回來，Captain</p>
+          <div style="position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
+          <div style="position:absolute;right:44px;bottom:-58px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+          <p id="home-date" class="text-xs font-semibold tracking-widest" style="color:#9fd3cd"></p>
+          <p id="home-greeting" class="text-2xl font-bold mt-1">歡迎回來，Captain</p>
           <p class="text-sm mt-1" style="color:#cde8e4">今天也準備好起飛了嗎？你的飛行旅程都在這裡。</p>
+          <div class="flex items-center gap-2 mt-4 text-[11px] font-bold tracking-widest" style="color:#e6f4f1">
+            <span>TPE</span><span class="home-route-line"></span><span>HKG</span><span class="home-route-line"></span><span>NRT</span><span class="home-route-line"></span><span>SIN</span>
+          </div>
         </div>
         <div id="overview-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3 py-2">
@@ -446,6 +464,24 @@
           </div>
         </div>
         
+        <div id="home-deco" class="rounded-3xl border shadow-sm p-5 shrink-0" style="background:linear-gradient(160deg,#ffffff,#eef7f5);border-color:#d7e8e5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold tracking-widest" style="color:#008a87">最近一趟飛行</p>
+            <i data-lucide="plane" class="w-6 h-6" style="color:#006564;transform:rotate(35deg)"></i>
+          </div>
+          <p id="home-latest" class="text-xl font-bold mt-2 text-slate-800">—</p>
+          <p id="home-latest-sub" class="text-sm text-slate-500 mt-1">完成第一趟飛行後，這裡會顯示你的航線。</p>
+          <div class="flex items-center gap-2 mt-4">
+            <span class="home-route-dot"></span><span class="home-route-line"></span>
+            <i data-lucide="plane" class="w-4 h-4" style="color:#008a87;transform:rotate(90deg)"></i>
+            <span class="home-route-line"></span><span class="home-route-dot"></span>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background:#e2f0ed;color:#00443E">最常航線 <span id="home-top-route">—</span></span>
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background:#e2f0ed;color:#00443E">CATHAY PACIFIC · A350</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-4">點下方「紀錄」看全部飛行，「＋」新增下一趟。</p>
+        </div>
         <!-- 國泰改版：卡片/表格切換（系統操作漢堡按鈕併入此列，不另佔一行） -->
         <div id="records-controls" class="relative bg-white rounded-2xl border border-slate-200 p-3 shadow-sm shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div class="flex rounded-xl border border-slate-300 overflow-hidden shrink-0" role="group" aria-label="檢視方式">
@@ -506,6 +542,29 @@
 
         <!-- 右下：數據表格區 -->
         <div id="data-card" class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-md flex-1 flex flex-col min-h-0">
+          <!-- 📱 手機版：篩選列 + 卡片清單 (電腦版隱藏) -->
+          <div id="m-filter-row" class="lg:hidden flex items-stretch gap-1.5 p-2 border border-slate-200 bg-slate-50 text-xs">
+            <label id="m-date-chip" class="relative flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="m-date-text" class="truncate">日期</span>
+              <input type="date" id="m-date-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="filterByDate(this.value)">
+            </label>
+            <button type="button" id="m-dep-chip" onclick="openDepSearchPrompt()" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">
+              <i data-lucide="plane-takeoff" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="m-dep-text" class="truncate">出發地</span>
+            </button>
+            <button type="button" id="m-dest-chip" onclick="openDestSearchPrompt()" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">
+              <i data-lucide="plane-landing" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="m-dest-text" class="truncate">目的地</span>
+            </button>
+            <div class="flex shrink-0 rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="檢視方式">
+              <button type="button" id="m-view-cards-btn" onclick="setFlightView('cards')" class="px-2 py-2 font-semibold">卡片</button>
+              <button type="button" id="m-view-table-btn" onclick="setFlightView('table')" class="px-2 py-2 font-semibold">表格</button>
+            </div>
+            <button type="button" id="m-clear-btn" onclick="clearAllFilters()" class="hidden shrink-0 items-center justify-center px-2 rounded-lg border border-red-200 bg-red-50 text-red-500" title="清除全部篩選">
+              <i data-lucide="x-circle" class="w-4 h-4"></i>
+            </button>
+          </div>
           <div id="flight-table-wrap" class="hidden overflow-x-auto overflow-y-auto h-full w-full flex-1">
             <table class="w-full text-center border-collapse text-xs">
               <thead>
@@ -567,29 +626,6 @@
           </div>
           
 
-          <!-- 📱 手機版：篩選列 + 卡片清單 (電腦版隱藏) -->
-          <div id="m-filter-row" class="lg:hidden flex items-stretch gap-1.5 p-2 border border-slate-200 bg-slate-50 text-xs">
-            <label id="m-date-chip" class="relative flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
-              <span id="m-date-text" class="truncate">日期</span>
-              <input type="date" id="m-date-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="filterByDate(this.value)">
-            </label>
-            <button type="button" id="m-dep-chip" onclick="openDepSearchPrompt()" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">
-              <i data-lucide="plane-takeoff" class="w-3.5 h-3.5 shrink-0"></i>
-              <span id="m-dep-text" class="truncate">出發地</span>
-            </button>
-            <button type="button" id="m-dest-chip" onclick="openDestSearchPrompt()" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">
-              <i data-lucide="plane-landing" class="w-3.5 h-3.5 shrink-0"></i>
-              <span id="m-dest-text" class="truncate">目的地</span>
-            </button>
-            <div class="flex shrink-0 rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="檢視方式">
-              <button type="button" id="m-view-cards-btn" onclick="setFlightView('cards')" class="px-2 py-2 font-semibold">卡片</button>
-              <button type="button" id="m-view-table-btn" onclick="setFlightView('table')" class="px-2 py-2 font-semibold">表格</button>
-            </div>
-            <button type="button" id="m-clear-btn" onclick="clearAllFilters()" class="hidden shrink-0 items-center justify-center px-2 rounded-lg border border-red-200 bg-red-50 text-red-500" title="清除全部篩選">
-              <i data-lucide="x-circle" class="w-4 h-4"></i>
-            </button>
-          </div>
           <div id="flight-card-list" class="empty:hidden p-3 space-y-3 overflow-y-auto flex-1 min-h-0 bg-[#F2F8F7]"></div>
 
           <div id="empty-state" class="py-12 text-center text-slate-400 flex flex-col items-center justify-center gap-2">
@@ -2092,6 +2128,16 @@
       const bar = document.getElementById('ov-goal-bar');
       if (bar) bar.style.width = goal ? Math.min(100, done / goal * 100) + '%' : '0%';
       setText('ov-week', formatHoursToHM(weekHours));
+      const sorted=[...flights].sort((a,b)=>(b.flight_date||'').localeCompare(a.flight_date||''));
+      const latest=sorted[0];
+      if(latest){
+        setText('home-latest', `${latest.departure_iata||'—'} → ${latest.destination_iata||'—'}`);
+        setText('home-latest-sub', `${latest.flight_date||''}${latest.aircraft_type?' · '+latest.aircraft_type:''}${latest.flight_hours?' · '+formatHoursToHM(Number(latest.flight_hours)||0):''}`);
+      }
+      const routeCount={};
+      flights.forEach(f=>{const r=`${f.departure_iata||'?'} → ${f.destination_iata||'?'}`;routeCount[r]=(routeCount[r]||0)+1;});
+      const top=Object.entries(routeCount).sort((a,b)=>b[1]-a[1])[0];
+      if(top) setText('home-top-route', `${top[0]}（${top[1]} 次）`);
     }
 
     function formatAirport(iata, icao) {
@@ -3579,12 +3625,15 @@
   </nav>
   <script>
     document.body.dataset.dock='home';
+    (function(){var d=new Date();var el2=document.getElementById('home-date');if(el2)el2.textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · FLIGHTLOG';})();
+    function syncHdrH(){var hd=document.getElementById('app-header');if(hd)document.documentElement.style.setProperty('--hdr-h',hd.offsetHeight+'px');}
+    syncHdrH();window.addEventListener('resize',syncHdrH);setTimeout(syncHdrH,300);
     (function(){var h=new Date().getHours();var g=h<5?'夜深了，Captain':h<12?'早安，Captain':h<18?'午安，Captain':'晚安，Captain';var el=document.getElementById('home-greeting');if(el)el.textContent=g+'，歡迎回來';})();
     var prevDockTab='home';
     function paintDock(tab){document.querySelectorAll('[data-dock-btn]').forEach(b=>b.classList.toggle('active',b.dataset.dockBtn===tab));}
     function setDockTab(tab){
       if(tab==='stats'){prevDockTab=document.body.dataset.dock||'home';paintDock('stats');openStats();return;}
-      document.body.dataset.dock=tab;
+      document.body.dataset.dock=tab;syncHdrH();
       paintDock(tab);
       window.scrollTo({top:0,behavior:'smooth'});
       if(tab==='map'&&window.map)setTimeout(()=>map.invalidateSize(),80);
