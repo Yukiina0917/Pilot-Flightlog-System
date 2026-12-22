@@ -23,8 +23,6 @@
   <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Leaflet Heatmap Plugin -->
-  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 
   <style>
     /* Cathay Pacific 設計變數：Cathay Jade #006564（Pantone 323，RGB 0,101,100） */
@@ -311,7 +309,7 @@
     db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
     const auth = firebase.auth();
 
-    // leaflet-heat 每次重畫都會讀取畫布像素;宣告 willReadFrequently 讓瀏覽器改用適合讀取的方式處理
+    // 宣告 willReadFrequently 讓瀏覽器改用適合讀取的方式處理畫布像素
     const _getCtx = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, opts) {
       if (type === '2d') opts = Object.assign({ willReadFrequently: true }, opts || {});
@@ -976,13 +974,13 @@
     let selectedFilterDep = '';
     let selectedFilterDest = '';
     let selectedMapYear = 'ALL';
-    let map, routeLayerGroup, heatLayer;
+    let map, routeLayerGroup;
     let mapRenderSeq = 0; // 地圖重繪的序號:新的一輪開始後,舊的一輪會自動中止,避免重疊重畫
 
-    // 地圖熱力圓圈的顏色分組(想增減機場,改這兩行的代號即可)
+    // 地圖機場點點的顏色分組(想增減機場,改這兩行的代號即可)
     const HUB_AIRPORTS = ['TPE', 'HKG', 'PVG', 'PEK'];   // 樞紐機場:紅色
     const KEY_AIRPORTS = ['ICN', 'NRT', 'KHH', 'CTU'];   // 重點機場:黃色
-    // 機場點點與熱力圓圈共用的顏色:樞紐紅、重點黃、其他藍
+    // 機場點點顏色:樞紐紅、重點黃、其他國泰綠
     const airportColor = c => HUB_AIRPORTS.includes(c) ? '#ef4444' : KEY_AIRPORTS.includes(c) ? '#f59e0b' : '#006564';
     let currentAnnouncementText = "歡迎使用 Cathay Pacific FlightLog System！";
 
@@ -1627,11 +1625,10 @@
       return arcs;
     }
 
-    // ===== 全球足跡、熱力點、大圓航線與徽章地圖升級渲染邏輯 =====
+    // ===== 全球足跡、機場點點、大圓航線與徽章地圖升級渲染邏輯 =====
     async function updateMapRoutes(flightList) {
       if (!map || !routeLayerGroup) return;
       routeLayerGroup.clearLayers();
-      if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null; }
       const seq = ++mapRenderSeq;
 
       // 年份過濾
@@ -1643,7 +1640,6 @@
       const airportStats = {};
       const routeCounts = {};
       const bounds = [];
-      const heatData = [];
 
       const routeGroups = {}; // 以「出發→抵達」為單位合併重複的航線
       for (const f of targetFlights) {
@@ -1671,7 +1667,7 @@
         (routeGroups[gk] = routeGroups[gk] || { dep, dest, routeKey, n: 0 }).n++;
       }
 
-      // 徽章先更新:機場/國家數只依統計,不等後面的熱力與標記渲染
+      // 徽章先更新:機場/國家數只依統計,不等後面的標記渲染
       const badgeCodes = Object.keys(airportStats);
       document.getElementById('badge-airports').textContent = `${badgeCodes.length} 機場`;
       document.getElementById('badge-countries').textContent = `${new Set(badgeCodes.map(code => AIRPORT_COUNTRY[code] || '未知地區')).size} 國家/地區`;
@@ -1712,37 +1708,9 @@
       }
       perfMark('航線繪製完成(' + Object.keys(routeGroups).length + ' 條,原 ' + targetFlights.length + ' 筆航班)');
 
-      // 1. 繪製熱力圖層 (Leaflet.heat)
+      // 1. 機場點點(不畫熱力圓圈)
       if (seq !== mapRenderSeq) return;
       const airportCodes = Object.keys(airportStats);
-      const heatHub = [], heatKey = [], heatOther = [];
-      for (const code of airportCodes) {
-        const rawCoords = await fetchAirportCoords(code);
-        if (seq !== mapRenderSeq) return;
-        const coords = rawCoords ? wrapCoords(rawCoords) : null;
-        if (coords) {
-          // 強度權重以造訪次數為基礎進行正則化
-          const intensity = Math.max(0.45, Math.min(airportStats[code].total / 10, 1.0));
-          const pt = [coords[0], coords[1], intensity];
-          heatData.push(pt);
-          (HUB_AIRPORTS.includes(code) ? heatHub : KEY_AIRPORTS.includes(code) ? heatKey : heatOther).push(pt);
-        }
-      }
-
-      const mapSize = map.getSize();
-      if (heatData.length > 0 && typeof L.heatLayer === 'function' && mapSize.x > 0 && mapSize.y > 0) {
-        try {
-        // 三組各自一層熱力圖:其他機場維持原本的藍黃紅漸層,樞紐固定紅色、重點固定黃色
-        const heatOpts = { radius: 32, blur: 18, maxZoom: 4, minOpacity: 0.6, max: 1.0 };
-        const solid = c => ({ 0.1: c, 1.0: c });
-        const layers = [];
-        if (heatOther.length) layers.push(L.heatLayer(heatOther, { ...heatOpts, gradient: { 0.2: '#3b82f6', 0.5: '#eab308', 0.8: '#ef4444' } }));
-        if (heatKey.length) layers.push(L.heatLayer(heatKey, { ...heatOpts, gradient: solid(airportColor('ICN')) }));
-        if (heatHub.length) layers.push(L.heatLayer(heatHub, { ...heatOpts, gradient: solid(airportColor('TPE')) }));
-        heatLayer = L.layerGroup(layers).addTo(map);
-        } catch (err) { console.warn('熱力圖層建立失敗,切到地圖分頁時會重繪:', err); heatLayer = null; }
-      }
-      perfMark('熱力圖完成');
 
       // 2. 繪製機場標記點與互動數據卡片
       for (const code of airportCodes) {
