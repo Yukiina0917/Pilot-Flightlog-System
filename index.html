@@ -193,6 +193,7 @@
     #back-to-top { opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .25s ease, transform .25s ease; }
     #back-to-top.r9-show { opacity: 1; pointer-events: auto; transform: translateY(0); }
     .m-chev { transition: transform .2s; }
+    #flight-table-wrap thead th{position:sticky;top:0;z-index:20;background:#006564}
 
     @media (max-width: 1023px) {
       html, body { height: auto !important; min-height: 100%; }
@@ -257,7 +258,9 @@
       /* banner + 篩選列固定頂部，只有下面卡片/表格滑動 */
       #app-header{position:sticky!important;top:0;z-index:55}
       #m-filter-row{position:sticky;top:var(--hdr-h,120px);z-index:45;border-radius:0 0 14px 14px;box-shadow:0 8px 20px rgba(0,68,62,.14);order:-1}
-      #flight-table-wrap thead tr{top:calc(var(--hdr-h,120px) + 54px)}
+      /* 表格在 banner+篩選列下方獨立捲動，表頭黏在捲動區頂部（th 而非 tr，避免 iOS 錯位浮在資料中間） */
+      #flight-table-wrap{height:calc(100dvh - var(--hdr-h,120px) - var(--filter-h,54px) - 112px)!important;max-height:calc(100dvh - var(--hdr-h,120px) - var(--filter-h,54px) - 112px)!important;overflow:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+      #flight-table-wrap thead th{top:0;z-index:30}
       /* 首頁排版與裝飾 */
       body[data-dock="home"] #home-deco{display:block}
       body[data-dock="home"] #home-welcome{padding:22px 20px;border-radius:28px;position:relative;overflow:hidden}
@@ -267,7 +270,6 @@
       .home-route-dot{width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid #008a87;flex:none}
       .home-route-line{flex:1;border-top:2px dashed #9fd3cd}
       #flight-card-list{overflow:visible!important}
-      #flight-table-wrap{max-height:none!important}
       /* 新增/編輯 modal：卡片固定一屏高、表單內部滾動、按鈕列固定卡片底部不遮欄位 */
       #modal-overlay{z-index:80!important;height:100dvh;overflow:hidden!important;padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
       #modal-overlay>div{margin:0 auto!important;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -3636,7 +3638,7 @@
   <script>
     document.body.dataset.dock='home';
     (function(){var d=new Date();var el2=document.getElementById('home-date');if(el2)el2.textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · FLIGHTLOG';})();
-    function syncHdrH(){var hd=document.getElementById('app-header');if(hd)document.documentElement.style.setProperty('--hdr-h',hd.offsetHeight+'px');}
+    function syncHdrH(){var hd=document.getElementById('app-header');if(hd)document.documentElement.style.setProperty('--hdr-h',hd.offsetHeight+'px');var fr=document.getElementById('m-filter-row');if(fr&&fr.offsetHeight)document.documentElement.style.setProperty('--filter-h',fr.offsetHeight+'px');}
     syncHdrH();window.addEventListener('resize',syncHdrH);setTimeout(syncHdrH,300);
     (function(){var h=new Date().getHours();var g=h<5?'夜深了，Captain':h<12?'早安，Captain':h<18?'午安，Captain':'晚安，Captain';var el=document.getElementById('home-greeting');if(el)el.textContent=g+'，歡迎回來';})();
     var prevDockTab='home';
