@@ -983,7 +983,7 @@
     const HUB_AIRPORTS = ['TPE', 'HKG', 'PVG', 'PEK'];   // 樞紐機場:紅色
     const KEY_AIRPORTS = ['ICN', 'NRT', 'KHH', 'CTU'];   // 重點機場:黃色
     // 機場點點與熱力圓圈共用的顏色:樞紐紅、重點黃、其他藍
-    const airportColor = c => HUB_AIRPORTS.includes(c) ? '#FFB5B5' : KEY_AIRPORTS.includes(c) ? '#FFED97' : '#006564';
+    const airportColor = c => HUB_AIRPORTS.includes(c) ? '#ef4444' : KEY_AIRPORTS.includes(c) ? '#f59e0b' : '#006564';
     let currentAnnouncementText = "歡迎使用 Cathay Pacific FlightLog System！";
 
     function formatNumber(val) {
@@ -1631,7 +1631,7 @@
     async function updateMapRoutes(flightList) {
       if (!map || !routeLayerGroup) return;
       routeLayerGroup.clearLayers();
-      if (heatLayer) map.removeLayer(heatLayer);
+      if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null; }
       const seq = ++mapRenderSeq;
 
       // 年份過濾
@@ -1670,6 +1670,11 @@
         const gk = dep + '>' + dest;
         (routeGroups[gk] = routeGroups[gk] || { dep, dest, routeKey, n: 0 }).n++;
       }
+
+      // 徽章先更新:機場/國家數只依統計,不等後面的熱力與標記渲染
+      const badgeCodes = Object.keys(airportStats);
+      document.getElementById('badge-airports').textContent = `${badgeCodes.length} 機場`;
+      document.getElementById('badge-countries').textContent = `${new Set(badgeCodes.map(code => AIRPORT_COUNTRY[code] || '未知地區')).size} 國家/地區`;
 
       // 一次把用到的機場座標備齊(平行查詢)
       await Promise.all(Object.keys(airportStats).map(c => fetchAirportCoords(c)));
@@ -1724,7 +1729,9 @@
         }
       }
 
-      if (heatData.length > 0 && typeof L.heatLayer === 'function') {
+      const mapSize = map.getSize();
+      if (heatData.length > 0 && typeof L.heatLayer === 'function' && mapSize.x > 0 && mapSize.y > 0) {
+        try {
         // 三組各自一層熱力圖:其他機場維持原本的藍黃紅漸層,樞紐固定紅色、重點固定黃色
         const heatOpts = { radius: 25, blur: 15, maxZoom: 10 };
         const solid = c => ({ 0.1: c, 1.0: c });
@@ -1733,6 +1740,7 @@
         if (heatKey.length) layers.push(L.heatLayer(heatKey, { ...heatOpts, gradient: solid(airportColor('ICN')) }));
         if (heatHub.length) layers.push(L.heatLayer(heatHub, { ...heatOpts, gradient: solid(airportColor('TPE')) }));
         heatLayer = L.layerGroup(layers).addTo(map);
+        } catch (err) { console.warn('熱力圖層建立失敗,切到地圖分頁時會重繪:', err); heatLayer = null; }
       }
       perfMark('熱力圖完成');
 
@@ -3649,7 +3657,7 @@
       document.body.dataset.dock=tab;syncHdrH();
       paintDock(tab);
       window.scrollTo({top:0,behavior:'smooth'});
-      if(tab==='map'&&window.map)setTimeout(()=>map.invalidateSize(),80);
+      if(tab==='map'&&window.map)setTimeout(()=>{map.invalidateSize();var b=document.getElementById('badge-airports');if(typeof flights!=='undefined'&&flights.length&&(!heatLayer||(b&&b.textContent.startsWith('0'))))updateMapRoutes(flights);},80);
     }
   </script>
 </body>
