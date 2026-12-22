@@ -692,18 +692,7 @@
     <i data-lucide="arrow-up" class="w-5 h-5"></i>
   </button>
 
-  <!-- 登入畫面 -->
-  <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background-color: var(--cx-mint);">
-    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-8 shadow-xl text-center">
-      <img src="https://upload.wikimedia.org/wikipedia/en/1/17/Cathay_Pacific_logo.svg" alt="Cathay Pacific" class="h-10 w-auto mx-auto mb-3">
-      <div class="text-2xl font-bold text-slate-800 mb-1">Cathay Pacific FlightLog</div>
-      <p class="text-sm text-slate-500 mb-6">請登入受邀的 Google 帳號</p>
-      <p id="login-status" class="text-sm text-slate-400 mb-4">載入中...</p>
-      <button type="button" id="login-btn" onclick="signInWithGoogle()" class="hidden w-full py-2.5 rounded-lg font-medium text-white text-sm hover:opacity-90" style="background-color: #006564;">使用 Google 登入</button>
-      <p id="login-error" class="text-sm text-red-600 mt-4 hidden"></p>
-    </div>
-  </div>
-
+  <div id="cf-status" class="hidden"></div>
   <!-- 個人資料 Modal -->
   <div id="profile-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl my-6">
@@ -2577,48 +2566,6 @@
 
     // ===== 登入 / 邀請制 =====
     let profileData = null, appStarted = false, loginMsg = '', setupPrompted = false;
-
-    function showLogin(msg) {
-      document.getElementById('login-overlay').classList.remove('hidden');
-      document.getElementById('login-status').classList.add('hidden');
-      document.getElementById('login-btn').classList.remove('hidden');
-      const err = document.getElementById('login-error');
-      if (msg) { err.textContent = msg; err.classList.remove('hidden'); } else err.classList.add('hidden');
-    }
-
-    async function signInWithGoogle() {
-      loginMsg = '';
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try { await auth.signInWithPopup(provider); }
-      catch (e) {
-        if (e.code === 'auth/popup-blocked') return showLogin('瀏覽器擋住了登入視窗,請允許此網站的彈出視窗後再試一次。');
-        if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') showLogin('登入失敗(' + (e.code || 'unknown') + '):' + e.message);
-      }
-    }
-
-    auth.onAuthStateChanged(async (user) => {
-      perfMark('登入狀態確認');
-      if (!user) {
-        if (appStarted) return location.reload();
-        let m = loginMsg;
-        try { m = m || sessionStorage.getItem('flightlog_login_msg') || ''; sessionStorage.removeItem('flightlog_login_msg'); } catch (e) {}
-        return showLogin(m);
-      }
-      currentUser = user;
-      startApp(); // 先開始載入資料(畫面仍被登入層蓋住),邀請檢查同時進行,省掉一次等待
-      try {
-        const invite = await db.collection('invites').doc((user.email || '').toLowerCase()).get();
-        if (!invite.exists) throw new Error('not-invited');
-      } catch (e) {
-        console.error('邀請檢查失敗:', e);
-        if (e.message === 'not-invited') loginMsg = '此帳號(' + user.email + ')不在邀請名單上。請確認 invites 裡的文件 ID 與此信箱完全一致(全小寫)。';
-        else loginMsg = '讀取邀請名單失敗(' + (e.code || 'unknown') + '):' + e.message;
-        try { sessionStorage.setItem('flightlog_login_msg', loginMsg); } catch (e2) {}
-        return auth.signOut();
-      }
-      perfMark('邀請檢查完成');
-      document.getElementById('login-overlay').classList.add('hidden');
-    });
 
     function startApp() {
       if (appStarted) return;
