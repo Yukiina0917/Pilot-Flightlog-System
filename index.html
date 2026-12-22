@@ -1722,7 +1722,7 @@
         const coords = rawCoords ? wrapCoords(rawCoords) : null;
         if (coords) {
           // 強度權重以造訪次數為基礎進行正則化
-          const intensity = Math.min(airportStats[code].total / 10, 1.0);
+          const intensity = Math.max(0.45, Math.min(airportStats[code].total / 10, 1.0));
           const pt = [coords[0], coords[1], intensity];
           heatData.push(pt);
           (HUB_AIRPORTS.includes(code) ? heatHub : KEY_AIRPORTS.includes(code) ? heatKey : heatOther).push(pt);
@@ -1733,7 +1733,7 @@
       if (heatData.length > 0 && typeof L.heatLayer === 'function' && mapSize.x > 0 && mapSize.y > 0) {
         try {
         // 三組各自一層熱力圖:其他機場維持原本的藍黃紅漸層,樞紐固定紅色、重點固定黃色
-        const heatOpts = { radius: 25, blur: 15, maxZoom: 10 };
+        const heatOpts = { radius: 32, blur: 18, maxZoom: 4, minOpacity: 0.6, max: 1.0 };
         const solid = c => ({ 0.1: c, 1.0: c });
         const layers = [];
         if (heatOther.length) layers.push(L.heatLayer(heatOther, { ...heatOpts, gradient: { 0.2: '#3b82f6', 0.5: '#eab308', 0.8: '#ef4444' } }));
@@ -3657,7 +3657,7 @@
       document.body.dataset.dock=tab;syncHdrH();
       paintDock(tab);
       window.scrollTo({top:0,behavior:'smooth'});
-      if(tab==='map'&&window.map)setTimeout(()=>{map.invalidateSize();var b=document.getElementById('badge-airports');if(typeof flights!=='undefined'&&flights.length&&(!heatLayer||(b&&b.textContent.startsWith('0'))))updateMapRoutes(flights);},80);
+      if(tab==='map'&&typeof map!=='undefined'&&map)setTimeout(()=>{map.invalidateSize();if(typeof flights!=='undefined'&&flights.length)updateMapRoutes(flights);},80);
     }
   </script>
 </body>
