@@ -237,6 +237,7 @@
 
     /* 手機 Dock */
     #mobile-dock{display:none}
+    #home-welcome{display:none}
     @media (max-width:1023px){
       body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
       #mobile-dock{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid #d7e8e5;border-radius:24px;box-shadow:0 12px 32px rgba(0,68,62,.22);padding:8px 6px;align-items:flex-end;justify-content:space-around}
@@ -245,8 +246,20 @@
       .dock-btn.active{color:var(--cx-jade);background:var(--cx-mint)}
       .dock-add{flex:0 0 62px;width:62px;height:62px;margin-top:-28px;border-radius:50%;background:linear-gradient(145deg,#008a87,var(--cx-jade-dark));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,101,100,.4);border:4px solid #fff;font-size:10px;font-weight:800}
       .dock-add svg{width:26px;height:26px}
-      body[data-dock="home"] #map-panel{display:none!important}
-      body[data-dock="records"] #map-panel,body[data-dock="records"] #overview-strip{display:none!important}
+      body[data-dock="home"] #map-panel,body[data-dock="home"] #data-card{display:none!important}
+      body[data-dock="home"] #home-welcome{display:block}
+      body[data-dock="records"] #map-panel,body[data-dock="records"] #overview-strip,body[data-dock="records"] #home-welcome{display:none!important}
+      body[data-dock="map"] #home-welcome{display:none!important}
+      /* 紀錄頁：拿掉系統操作列，開關併入日期篩選列 */
+      #records-controls{display:none!important}
+      #data-card{overflow:visible!important}
+      #m-filter-row{position:sticky;top:8px;z-index:40;border-radius:14px;box-shadow:0 8px 20px rgba(0,68,62,.14)}
+      #flight-card-list{overflow:visible!important}
+      #flight-table-wrap{max-height:none!important}
+      /* 新增/編輯 modal：可滾動、確認鍵不被 Dock 遮住 */
+      #modal-overlay{z-index:80!important;align-items:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:8px 8px calc(100px + env(safe-area-inset-bottom))!important}
+      #modal-overlay>div{margin:0 auto!important}
+      #form-actions{position:sticky;bottom:0;z-index:5;background:#fff;padding:10px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 16px rgba(255,255,255,.9)}
       body[data-dock="map"] #right-col{display:none!important}
       body[data-dock="map"] #map-panel{height:calc(100dvh - 210px)!important;min-height:420px}
       #flight-card-list .flight-card{width:100%}
@@ -409,6 +422,10 @@
       <!-- 【右側欄】：數據與按鈕區 -->
       <div id="right-col" class="flex-1 min-w-0 flex flex-col gap-4 h-full overflow-hidden">
         <!-- 國泰改版：數據總覽（由現有飛行紀錄即時計算，不寫死數字） -->
+        <div id="home-welcome" class="rounded-3xl p-5 text-white shadow-md shrink-0" style="background:linear-gradient(135deg,#008a87,#00443E)">
+          <p id="home-greeting" class="text-xl font-bold">歡迎回來，Captain</p>
+          <p class="text-sm mt-1" style="color:#cde8e4">今天也準備好起飛了嗎？你的飛行旅程都在這裡。</p>
+        </div>
         <div id="overview-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3 py-2">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">總航班數</p>
@@ -430,7 +447,7 @@
         </div>
         
         <!-- 國泰改版：卡片/表格切換（系統操作漢堡按鈕併入此列，不另佔一行） -->
-        <div class="relative bg-white rounded-2xl border border-slate-200 p-3 shadow-sm shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div id="records-controls" class="relative bg-white rounded-2xl border border-slate-200 p-3 shadow-sm shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div class="flex rounded-xl border border-slate-300 overflow-hidden shrink-0" role="group" aria-label="檢視方式">
             <button type="button" id="view-cards-btn" onclick="setFlightView('cards')" class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-semibold bg-[#006564] text-white">卡片</button>
             <button type="button" id="view-table-btn" onclick="setFlightView('table')" class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-semibold bg-white text-slate-700">表格</button>
@@ -551,7 +568,7 @@
           
 
           <!-- 📱 手機版：篩選列 + 卡片清單 (電腦版隱藏) -->
-          <div class="lg:hidden flex items-stretch gap-2 p-2 border-b border-slate-200 bg-slate-50 text-xs">
+          <div id="m-filter-row" class="lg:hidden flex items-stretch gap-1.5 p-2 border border-slate-200 bg-slate-50 text-xs">
             <label id="m-date-chip" class="relative flex-1 min-w-0 flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">
               <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="m-date-text" class="truncate">日期</span>
@@ -565,6 +582,10 @@
               <i data-lucide="plane-landing" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="m-dest-text" class="truncate">目的地</span>
             </button>
+            <div class="flex shrink-0 rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="檢視方式">
+              <button type="button" id="m-view-cards-btn" onclick="setFlightView('cards')" class="px-2 py-2 font-semibold">卡片</button>
+              <button type="button" id="m-view-table-btn" onclick="setFlightView('table')" class="px-2 py-2 font-semibold">表格</button>
+            </div>
             <button type="button" id="m-clear-btn" onclick="clearAllFilters()" class="hidden shrink-0 items-center justify-center px-2 rounded-lg border border-red-200 bg-red-50 text-red-500" title="清除全部篩選">
               <i data-lucide="x-circle" class="w-4 h-4"></i>
             </button>
@@ -903,7 +924,7 @@
             <input id="f-minutes" type="number" min="0" max="59" class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-1.5 text-sm text-slate-800 focus:outline-none">
           </div>
         </div>
-        <div class="pt-3 flex gap-3">
+        <div id="form-actions" class="pt-3 flex gap-3">
           <button type="button" onclick="toggleForm()" class="w-1/3 py-2 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-600">取消</button>
           <button id="f-submit-btn" type="submit" class="w-2/3 py-2 rounded-lg font-medium transition-colors hover:opacity-90 text-white" style="background-color: #006564;">儲存紀錄</button>
         </div>
@@ -2060,6 +2081,8 @@
       // 直接改 inline style，不依賴 Tailwind 動態產生 class，保證切換一定生效
       const paint = (btn, active) => { if (!btn) return; btn.style.backgroundColor = active ? '#006564' : '#ffffff'; btn.style.color = active ? '#ffffff' : '#334155'; };
       paint(cb, isCards); paint(tb, !isCards);
+      paint(document.getElementById('m-view-cards-btn'), isCards);
+      paint(document.getElementById('m-view-table-btn'), !isCards);
     }
     function renderOverviewStrip() {
       const totalHours = flights.reduce((sum, f) => sum + (Number(f.flight_hours) || 0), 0);
@@ -3609,13 +3632,18 @@
   </nav>
   <script>
     document.body.dataset.dock='home';
+    (function(){var h=new Date().getHours();var g=h<5?'夜深了，Captain':h<12?'早安，Captain':h<18?'午安，Captain':'晚安，Captain';var el=document.getElementById('home-greeting');if(el)el.textContent=g+'，歡迎回來';})();
+    var prevDockTab='home';
+    function paintDock(tab){document.querySelectorAll('[data-dock-btn]').forEach(b=>b.classList.toggle('active',b.dataset.dockBtn===tab));}
     function setDockTab(tab){
-      if(tab==='stats'){openStats();return;}
+      if(tab==='stats'){prevDockTab=document.body.dataset.dock||'home';paintDock('stats');openStats();return;}
       document.body.dataset.dock=tab;
-      document.querySelectorAll('[data-dock-btn]').forEach(b=>b.classList.toggle('active',b.dataset.dockBtn===tab));
+      paintDock(tab);
       window.scrollTo({top:0,behavior:'smooth'});
       if(tab==='map'&&window.map)setTimeout(()=>map.invalidateSize(),80);
     }
+    var _closeStats=closeStats;
+    closeStats=function(){_closeStats();paintDock(prevDockTab);};
   </script>
 </body>
 </html>
