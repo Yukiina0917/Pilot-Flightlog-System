@@ -287,38 +287,6 @@
       body[data-dock="stats"] #stats-close-btn{display:none!important}
       #back-to-top{bottom:calc(96px + env(safe-area-inset-bottom))!important}
     }
-
-    /* 桌機 Dock（>=1024px）：與手機版同款底部 Dock，分頁邏輯共用 setDockTab；手機版規則不動 */
-    @media (min-width:1024px){
-      #mobile-dock{display:flex;position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));bottom:18px;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid #d7e8e5;border-radius:24px;box-shadow:0 12px 32px rgba(0,68,62,.22);padding:8px 6px;align-items:flex-end;justify-content:space-around}
-      .dock-btn{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#64748b;font-size:11px;font-weight:700;border-radius:16px;background:transparent;border:0;cursor:pointer}
-      .dock-btn svg{width:23px;height:23px}
-      .dock-btn.active{color:var(--cx-jade);background:var(--cx-mint)}
-      .dock-add{flex:0 0 62px;width:62px;height:62px;margin-top:-28px;border-radius:50%;background:linear-gradient(145deg,#008a87,var(--cx-jade-dark));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,101,100,.4);border:4px solid #fff;font-size:10px;font-weight:800;cursor:pointer}
-      .dock-add svg{width:26px;height:26px}
-      #main-area{height:calc(100vh - 80px - 104px)!important}
-      #back-to-top{bottom:112px!important}
-      .home-route-dot{width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid #008a87;flex:none}
-      .home-route-line{flex:1;border-top:2px dashed #9fd3cd}
-      /* 首頁：歡迎 + 數據 + 最近一趟，隱藏地圖與紀錄 */
-      body[data-dock="home"] #map-panel,body[data-dock="home"] #data-card,body[data-dock="home"] #records-controls{display:none!important}
-      body[data-dock="home"] #right-col{overflow-y:auto!important;padding-bottom:8px}
-      body[data-dock="home"] #home-welcome{display:block;position:relative;overflow:hidden;padding:32px 36px;border-radius:28px}
-      body[data-dock="home"] #home-deco{display:block}
-      body[data-dock="home"] #overview-strip{gap:16px}
-      body[data-dock="home"] #overview-strip>div{padding:20px 18px;border-radius:20px}
-      body[data-dock="home"] #overview-strip p[id^="ov-"]{font-size:30px;line-height:1.2}
-      /* 紀錄：全寬紀錄區，系統操作列保留（匯出/匯入/分享都在裡面） */
-      body[data-dock="records"] #map-panel,body[data-dock="records"] #overview-strip,body[data-dock="records"] #home-welcome,body[data-dock="records"] #home-deco{display:none!important}
-      /* 地圖：全寬地圖 */
-      body[data-dock="map"] #right-col{display:none!important}
-      body[data-dock="map"] #map-panel{flex:1 1 auto!important;width:auto!important;aspect-ratio:auto!important}
-      /* 統計頁（桌機）：頁面而非跳窗，可捲動、點別分頁直接切走 */
-      body[data-dock="stats"] #main-area{display:none!important}
-      body[data-dock="stats"] #stats-modal{position:static!important;height:calc(100vh - 80px - 104px);background:transparent!important;backdrop-filter:none!important;overflow-y:auto!important;padding:16px 16px 24px!important;animation:none!important}
-      body[data-dock="stats"] #stats-modal>div{margin:0 auto!important;animation:none!important;max-width:1100px}
-      body[data-dock="stats"] #stats-close-btn{display:none!important}
-    }
   </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -3660,14 +3628,6 @@
       window.scrollTo({top:0,behavior:'smooth'});
       if(tab==='map'&&typeof map!=='undefined'&&map)setTimeout(()=>{map.invalidateSize();if(typeof flights!=='undefined'&&flights.length)updateMapRoutes(flights);},80);
     }
-  </script>
-  <script>
-    /* 桌機統計頁防呆（僅 >=1024px 生效，手機版行為不變）：Esc 或點統計頁背景時回首頁，避免主區域隱藏後剩空白 */
-    (function(){
-      function desktopStats(){return window.matchMedia('(min-width:1024px)').matches && document.body.dataset.dock==='stats';}
-      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&desktopStats())setDockTab('home');});
-      document.addEventListener('click',function(e){if(desktopStats()&&e.target&&e.target.id==='stats-modal')setDockTab('home');},true);
-    })();
   </script>
 </body>
 </html>
