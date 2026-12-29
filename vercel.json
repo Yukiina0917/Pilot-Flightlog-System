@@ -1,8 +1,1 @@
-{
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "https://flightlog-login-test.a0931966500.workers.dev/$1"
-    }
-  ]
-}
+{"rewrites":[{"source":"/dp","destination":"/index.html"}]}
