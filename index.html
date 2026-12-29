@@ -325,7 +325,14 @@
       #sys-menu-btn{padding:5px 14px!important;font-size:13px!important}
       #records-controls>div:last-child{margin-left:auto}
     }
-      </style>
+          @media (min-width:1024px){
+      #spot-grid{grid-template-rows:auto auto auto;row-gap:8px}
+      #records-controls{grid-column:2/4;grid-row:3;margin-bottom:0!important;align-self:end}
+      #nd-desktop{grid-row:2/4}
+      #overview-strip>div{padding:6px 14px!important}
+      #overview-strip p[id^="ov-"]{font-size:19px!important;line-height:1.15!important}
+    }
+  </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -523,26 +530,6 @@
             <p id="ov-week" class="text-lg font-bold" style="color: var(--cx-jade);">—</p>
           </div>
         </div>
-        </div>
-        <div id="nd-mobile" class="nd-card shrink-0" onclick="toggleNd(this)"></div>
-        <div id="home-deco" class="rounded-3xl border shadow-sm p-5 shrink-0" style="background:linear-gradient(160deg,#ffffff,#eef7f5);border-color:#d7e8e5">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-bold tracking-widest" style="color:#008a87">最近一趟飛行</p>
-            <i data-lucide="plane" class="w-6 h-6" style="color:#006564;transform:rotate(35deg)"></i>
-          </div>
-          <p id="home-latest" class="text-xl font-bold mt-2 text-slate-800">—</p>
-          <p id="home-latest-sub" class="text-sm text-slate-500 mt-1">完成第一趟飛行後，這裡會顯示你的航線。</p>
-          <div class="flex items-center gap-2 mt-4">
-            <span class="home-route-dot"></span><span class="home-route-line"></span>
-            <i data-lucide="plane" class="w-4 h-4" style="color:#008a87;transform:rotate(90deg)"></i>
-            <span class="home-route-line"></span><span class="home-route-dot"></span>
-          </div>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background:#e2f0ed;color:#00443E">最常航線 <span id="home-top-route">—</span></span>
-            <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background:#e2f0ed;color:#00443E">CATHAY PACIFIC · A350</span>
-          </div>
-          <p class="text-xs text-slate-400 mt-4">點下方「紀錄」看全部飛行，「＋」新增下一趟。</p>
-        </div>
         <!-- 國泰改版：卡片/表格切換（系統操作漢堡按鈕併入此列，不另佔一行） -->
         <div id="records-controls" class="relative bg-white rounded-2xl border border-slate-200 p-3 shadow-sm shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div class="flex rounded-xl border border-slate-300 overflow-hidden shrink-0" role="group" aria-label="檢視方式">
@@ -600,7 +587,26 @@
             </div>
           </div>
         </div>
-
+        </div>
+        <div id="nd-mobile" class="nd-card shrink-0" onclick="toggleNd(this)"></div>
+        <div id="home-deco" class="rounded-3xl border shadow-sm p-5 shrink-0" style="background:linear-gradient(160deg,#ffffff,#eef7f5);border-color:#d7e8e5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold tracking-widest" style="color:#008a87">最近一趟飛行</p>
+            <i data-lucide="plane" class="w-6 h-6" style="color:#006564;transform:rotate(35deg)"></i>
+          </div>
+          <p id="home-latest" class="text-xl font-bold mt-2 text-slate-800">—</p>
+          <p id="home-latest-sub" class="text-sm text-slate-500 mt-1">完成第一趟飛行後，這裡會顯示你的航線。</p>
+          <div class="flex items-center gap-2 mt-4">
+            <span class="home-route-dot"></span><span class="home-route-line"></span>
+            <i data-lucide="plane" class="w-4 h-4" style="color:#008a87;transform:rotate(90deg)"></i>
+            <span class="home-route-line"></span><span class="home-route-dot"></span>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background:#e2f0ed;color:#00443E">最常航線 <span id="home-top-route">—</span></span>
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background:#e2f0ed;color:#00443E">CATHAY PACIFIC · A350</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-4">點下方「紀錄」看全部飛行，「＋」新增下一趟。</p>
+        </div>
         <!-- 右下：數據表格區 -->
         <div id="data-card" class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-md flex-1 flex flex-col min-h-0">
           <!-- 📱 手機版：篩選列 + 卡片清單 (電腦版隱藏) -->
