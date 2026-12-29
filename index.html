@@ -3874,6 +3874,7 @@
         renderDpList();
       }
     }
+    document.addEventListener('DOMContentLoaded', () => { dpOpened = false; maybeOpenDp(); });
     function closeDp() {
       document.getElementById('dp-panel').style.display = 'none';
       if (location.pathname === '/dp') history.replaceState(null, '', '/');
