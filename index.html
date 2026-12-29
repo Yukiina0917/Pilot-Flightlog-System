@@ -261,9 +261,11 @@
       #flight-table-wrap thead th{top:0;z-index:30}
       /* 首頁排版與裝飾 */
       body[data-dock="home"] #home-deco{display:block}
-      body[data-dock="home"] #home-welcome{padding:14px 16px;border-radius:24px;position:relative;overflow:hidden}
-      body[data-dock="home"] #home-greeting{font-size:20px!important}
-      body[data-dock="home"] #home-welcome .flex{margin-top:10px!important}
+      body[data-dock="home"] #home-welcome{padding:12px 16px;border-radius:22px;position:relative;overflow:hidden}
+      body[data-dock="home"] #home-greeting{font-size:18px!important;margin-top:2px!important}
+      body[data-dock="home"] #home-date{font-size:10px!important}
+      body[data-dock="home"] #home-welcome p.text-sm{font-size:12px!important;margin-top:2px!important}
+      body[data-dock="home"] #home-welcome .flex{margin-top:8px!important;font-size:10px!important}
       body[data-dock="home"] #overview-strip{gap:12px}
       body[data-dock="home"] #overview-strip>div{padding:16px 14px;border-radius:20px}
       body[data-dock="home"] #overview-strip p[id^="ov-"]{font-size:26px;line-height:1.2}
@@ -306,6 +308,8 @@
     }
     @media (max-width:1023px){
       #spot-grid{display:flex;flex-direction:column;gap:12px}
+      #recap-banner{margin-bottom:12px}
+      #overview-strip{margin-top:0}
       body[data-dock="home"] #nd-mobile{display:block}
       body[data-dock="home"] #home-deco{display:none!important}
       body[data-dock="records"] #nd-mobile,body[data-dock="map"] #nd-mobile,body[data-dock="stats"] #nd-mobile{display:none!important}
