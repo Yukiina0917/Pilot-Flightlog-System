@@ -3802,6 +3802,7 @@
       const deco = document.getElementById('home-deco');
       if (deco) deco.classList.toggle('has-duty', has);
       renderDpList();
+      if (typeof renderGreeting === 'function') renderGreeting();
     }
     function toggleNd(el) {
       el.classList.toggle('open');
@@ -4245,7 +4246,7 @@
     (function(){var d=new Date();var el2=document.getElementById('home-date');if(el2)el2.textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · FLIGHTLOG';})();
     function syncHdrH(){var hd=document.getElementById('app-header');if(hd)document.documentElement.style.setProperty('--hdr-h',hd.offsetHeight+'px');var fr=document.getElementById('m-filter-row');if(fr&&fr.offsetHeight)document.documentElement.style.setProperty('--filter-h',fr.offsetHeight+'px');}
     syncHdrH();window.addEventListener('resize',syncHdrH);setTimeout(syncHdrH,300);
-    function renderGreeting(){var h=new Date().getHours();var who=(typeof profileData!=='undefined'&&profileData&&profileData.name)?profileData.name:'Captain';var g=h<5?'夜深了':h<12?'早安':h<18?'午安':'晚安';var el=document.getElementById('home-greeting');if(el)el.textContent=g+'，'+who+'，歡迎回來';}
+    function renderGreeting(){var h=new Date().getHours();var who=(typeof profileData!=='undefined'&&profileData&&(profileData.name||profileData.title))?(profileData.name||profileData.title):'Captain';var g=h<5?'夜深了':h<12?'早安':h<18?'午安':'晚安';var el=document.getElementById('home-greeting');if(el)el.textContent=g+'，'+who+'，歡迎回來';}
     (function(){renderGreeting();if(window.recapBannerTick)recapBannerTick();})();
     var prevDockTab='home';
     function paintDock(tab){document.querySelectorAll('[data-dock-btn]').forEach(b=>b.classList.toggle('active',b.dataset.dockBtn===tab));}
