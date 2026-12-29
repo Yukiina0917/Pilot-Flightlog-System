@@ -3895,39 +3895,6 @@
         ${rows.map(f => `<tr><td>${esc(f.flight_date)}</td><td>${esc(f.aircraft_type)}</td><td>${esc(f.departure_iata)}</td><td>${esc(f.destination_iata)}</td><td>${formatHoursToHM(f.flight_hours)}</td></tr>`).join('')}
         </tbody><tfoot><tr><td colspan="4">合計</td><td>${esc(statsSnap.hours)}</td></tr></tfoot></table>
         <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
-  <!-- 隱藏派班頁 /dp -->
-  <div id="dp-panel" style="display:none;position:fixed;inset:0;z-index:120;background:#eef4f4;overflow:auto;padding:18px">
-    <div style="max-width:640px;margin:0 auto">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><div style="font-size:11px;letter-spacing:2px;color:#005d63;font-weight:700">DISPATCH · /dp</div>
-        <div style="font-size:22px;font-weight:800;color:#123">派班管理</div></div>
-        <button onclick="closeDp()" style="border:1px solid #cbd5d5;background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">← 回首頁</button>
-      </div>
-      <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
-        <b id="dp-form-title">新增一班</b>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12px;color:#456">
-          <label>日期<input id="dp-date" type="date" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
-          <label>航班號<input id="dp-flight" placeholder="CX451" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
-          <label>起飛時間<input id="dp-time" type="time" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
-          <div>機型
-            <div style="display:flex;background:#e2e8f0;border-radius:999px;padding:2px;margin-top:3px">
-              <button type="button" id="dp-ac-A359" onclick="setDpAc('A359')" style="flex:1;border:0;border-radius:999px;padding:7px 0;background:transparent;color:#64748b;font-weight:700;cursor:pointer">A359</button>
-              <button type="button" id="dp-ac-A35K" onclick="setDpAc('A35K')" style="flex:1;border:0;border-radius:999px;padding:7px 0;background:#fff;color:#111;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)">A35K</button>
-            </div>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin-top:10px;font-size:12px;color:#456">
-          <label>出發地<input id="dp-from" placeholder="TPE" maxlength="3" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
-          <div style="padding-bottom:9px;color:#005d63;font-weight:800">→</div>
-          <label>目的地<input id="dp-to" placeholder="HKG" maxlength="3" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
-        </div>
-        <label style="display:block;font-size:12px;color:#456;margin-top:10px">備註<input id="dp-note" placeholder="例：航訓" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
-        <button onclick="saveDuty()" style="width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">＋ 加入班表</button>
-        <button id="dp-cancel-edit" onclick="cancelEditDuty()" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5d5;border-radius:10px;background:#fff;font-weight:700;cursor:pointer">取消編輯</button>
-      </div>
-      <div style="margin-top:16px"><b style="color:#123">已排班表</b><div id="dp-list" style="margin-top:8px"></div></div>
-    </div>
-  </div>
 </body></html>`);
       w.document.close();
     }
@@ -4279,5 +4246,38 @@
       if(tab==='map'&&typeof map!=='undefined'&&map)setTimeout(()=>{map.invalidateSize();if(typeof flights!=='undefined'&&flights.length)updateMapRoutes(flights);},80);
     }
   </script>
+  <!-- 隱藏派班頁 /dp -->
+  <div id="dp-panel" style="display:none;position:fixed;inset:0;z-index:120;background:#eef4f4;overflow:auto;padding:18px">
+    <div style="max-width:640px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:11px;letter-spacing:2px;color:#005d63;font-weight:700">DISPATCH · /dp</div>
+        <div style="font-size:22px;font-weight:800;color:#123">派班管理</div></div>
+        <button onclick="closeDp()" style="border:1px solid #cbd5d5;background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">← 回首頁</button>
+      </div>
+      <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
+        <b id="dp-form-title">新增一班</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12px;color:#456">
+          <label>日期<input id="dp-date" type="date" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
+          <label>航班號<input id="dp-flight" placeholder="CX451" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
+          <label>起飛時間<input id="dp-time" type="time" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
+          <div>機型
+            <div style="display:flex;background:#e2e8f0;border-radius:999px;padding:2px;margin-top:3px">
+              <button type="button" id="dp-ac-A359" onclick="setDpAc('A359')" style="flex:1;border:0;border-radius:999px;padding:7px 0;background:transparent;color:#64748b;font-weight:700;cursor:pointer">A359</button>
+              <button type="button" id="dp-ac-A35K" onclick="setDpAc('A35K')" style="flex:1;border:0;border-radius:999px;padding:7px 0;background:#fff;color:#111;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)">A35K</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin-top:10px;font-size:12px;color:#456">
+          <label>出發地<input id="dp-from" placeholder="TPE" maxlength="3" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
+          <div style="padding-bottom:9px;color:#005d63;font-weight:800">→</div>
+          <label>目的地<input id="dp-to" placeholder="HKG" maxlength="3" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
+        </div>
+        <label style="display:block;font-size:12px;color:#456;margin-top:10px">備註<input id="dp-note" placeholder="例：航訓" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
+        <button onclick="saveDuty()" style="width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">＋ 加入班表</button>
+        <button id="dp-cancel-edit" onclick="cancelEditDuty()" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5d5;border-radius:10px;background:#fff;font-weight:700;cursor:pointer">取消編輯</button>
+      </div>
+      <div style="margin-top:16px"><b style="color:#123">已排班表</b><div id="dp-list" style="margin-top:8px"></div></div>
+    </div>
+  </div>
 </body>
 </html>
