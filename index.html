@@ -3770,7 +3770,7 @@
     }
     function ndCardHtml() {
       const up = upcomingDuties();
-      if (!up.length) return '<div style="font-size:10px;letter-spacing:3px;opacity:.85">✈ NEXT DUTY</div><div style="font-size:16px;font-weight:700;margin-top:8px">尚無排班</div><div style="font-size:12px;opacity:.85;margin-top:2px">到 /dp 排下一趟任務</div>';
+      if (!up.length) return '<div style="display:flex;align-items:center"><span style="font-size:10px;letter-spacing:3px;opacity:.85">✈ NEXT DUTY</span><a href="/dp" onclick="event.stopPropagation()" style="margin-left:auto;font-size:11px;font-weight:700;color:#005d63;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 10px;text-decoration:none">派班管理</a></div><div style="font-size:16px;font-weight:700;margin-top:8px">尚無排班</div><div style="font-size:12px;opacity:.85;margin-top:2px">到 /dp 排下一趟任務</div>';
       const n = up[0];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const days = Math.round((new Date(n.date + 'T00:00:00') - today) / 86400000);
@@ -3783,7 +3783,7 @@
         '<span style="opacity:.85">' + d.time + ' · ' + d.aircraft + '</span></div>').join('')
         : '<div style="opacity:.85">一週內無其他任務</div>';
       return '<div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<span style="font-size:10px;letter-spacing:3px;opacity:.85">✈ NEXT DUTY</span>' +
+        '<span style="font-size:10px;letter-spacing:3px;opacity:.85">✈ NEXT DUTY</span><a href="/dp" onclick="event.stopPropagation()" style="margin-left:auto;font-size:11px;font-weight:700;color:#005d63;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 10px;text-decoration:none">派班管理</a>' +
         '<span style="font-size:11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:1px 10px">' + (days === 0 ? '今天' : '還有 ' + days + ' 天') + '</span></div>' +
         '<div style="display:flex;align-items:baseline;gap:12px;margin-top:8px;flex-wrap:wrap">' +
         '<span style="font-size:27px;font-weight:800">' + n.from + ' → ' + n.to + '</span>' +
