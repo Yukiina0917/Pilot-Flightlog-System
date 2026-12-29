@@ -314,6 +314,11 @@
       body[data-dock="home"] #home-deco{display:none!important}
       body[data-dock="records"] #nd-mobile,body[data-dock="map"] #nd-mobile,body[data-dock="stats"] #nd-mobile{display:none!important}
     }
+      @media (min-width:1024px){
+      #dp-wrap{max-width:1080px!important}
+      #dp-cols{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
+      #dp-cal{display:block!important;position:sticky;top:18px}
+    }
   </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -3820,13 +3825,73 @@
         b.style.boxShadow = on ? '0 1px 3px rgba(0,0,0,.2)' : 'none';
       });
     }
+
+    let dpCalMonth = null, dpSelDate = null;
+    function initTimeSels() {
+      for (const id of ['dp-time', 'dp-duration']) {
+        const h = document.getElementById(id + '-h'), m = document.getElementById(id + '-m');
+        if (!h || h.options.length) continue;
+        const maxH = id === 'dp-time' ? 23 : 30;
+        h.innerHTML = '<option value="">時</option>' + Array.from({length: maxH + 1}, (_, i) =>
+          '<option value="' + String(i).padStart(2, '0') + '">' + String(i).padStart(2, '0') + '</option>').join('');
+        m.innerHTML = '<option value="">分</option>' + Array.from({length: 12}, (_, i) =>
+          '<option value="' + String(i * 5).padStart(2, '0') + '">' + String(i * 5).padStart(2, '0') + '</option>').join('');
+      }
+    }
+    function syncTimeSel(id) {
+      const h = document.getElementById(id + '-h').value, m = document.getElementById(id + '-m').value;
+      document.getElementById(id).value = (h && m) ? h + ':' + m : '';
+    }
+    function setTimeSel(id, val) {
+      initTimeSels();
+      const [h, m] = (val || '').split(':');
+      document.getElementById(id + '-h').value = h || '';
+      document.getElementById(id + '-m').value = m || '';
+      document.getElementById(id).value = val || '';
+    }
+    function dpCalNav(n) { dpCalMonth.setMonth(dpCalMonth.getMonth() + n); renderDpCal(); }
+    function dpPickDate(ds) {
+      dpSelDate = (dpSelDate === ds) ? null : ds;
+      if (dpSelDate) document.getElementById('dp-date').value = ds;
+      renderDpList();
+    }
+    function renderDpCal() {
+      const box = document.getElementById('dp-cal');
+      if (!box) return;
+      if (!dpCalMonth) { const t = new Date(); dpCalMonth = new Date(t.getFullYear(), t.getMonth(), 1); }
+      const y = dpCalMonth.getFullYear(), mo = dpCalMonth.getMonth();
+      const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+      const dutyDates = new Set(dutiesList().map(d => d.date));
+      const todayStr = new Date().toLocaleDateString('sv-SE');
+      let cells = '';
+      for (let i = 0; i < first; i++) cells += '<div></div>';
+      for (let d = 1; d <= days; d++) {
+        const ds = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const sel = ds === dpSelDate, has = dutyDates.has(ds), isToday = ds === todayStr;
+        cells += '<button onclick="dpPickDate(\'' + ds + '\')" style="border:0;cursor:pointer;border-radius:10px;padding:8px 0 5px;font-size:13px;font-weight:' + (has || isToday ? '800' : '500') +
+          ';background:' + (sel ? '#005d63' : isToday ? '#e3f0ee' : 'transparent') + ';color:' + (sel ? '#fff' : '#123') + '">' + d +
+          '<div style="height:5px;font-size:8px;line-height:5px;color:' + (sel ? '#ffd166' : '#c0392b') + '">' + (has ? '●' : '') + '</div></button>';
+      }
+      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<button onclick="dpCalNav(-1)" style="border:0;background:none;font-size:16px;cursor:pointer;color:#005d63;font-weight:800">‹</button>' +
+        '<b style="color:#123">' + y + ' 年 ' + (mo + 1) + ' 月</b>' +
+        '<button onclick="dpCalNav(1)" style="border:0;background:none;font-size:16px;cursor:pointer;color:#005d63;font-weight:800">›</button></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:#789;margin-top:10px">' +
+        ['日','一','二','三','四','五','六'].map(w => '<div>' + w + '</div>').join('') + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:4px">' + cells + '</div>' +
+        '<div style="font-size:11.5px;color:#789;margin-top:8px">● 有排班 · 點日期看當日班表，再點一次取消</div>';
+    }
     function renderDpList() {
       const box = document.getElementById('dp-list');
       if (!box) return;
-      const list = dutiesList();
-      if (!list.length) { box.innerHTML = '<div style="color:#789;font-size:13px">還沒有排班，在上面新增第一班。</div>'; return; }
+      initTimeSels(); renderDpCal();
+      const all = dutiesList();
+      const list = dpSelDate ? all.filter(d => d.date === dpSelDate) : all;
+      const filt = document.getElementById('dp-filter');
+      if (filt) filt.innerHTML = dpSelDate ? '<span style="font-size:12px;color:#005d63;font-weight:700">' + dpSelDate + ' 當日班表</span> <button onclick="dpPickDate(\'' + dpSelDate + '\')" style="border:0;background:none;color:#789;cursor:pointer;font-size:12px">顯示全部</button>' : '';
+      if (!list.length) { box.innerHTML = '<div style="color:#789;font-size:13px">' + (dpSelDate ? '這天沒有排班。' : '還沒有排班，在上面新增第一班。') + '</div>'; return; }
       const today = new Date(); today.setHours(0, 0, 0, 0);
-      box.innerHTML = list.map((d, i) => {
+      box.innerHTML = list.map(d => { const i = all.indexOf(d);
         const past = new Date(d.date + 'T00:00:00') < today;
         return '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #dde7e7;border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#123;' + (past ? 'opacity:.45' : '') + '">' +
           '<span>' + dutyDateLabel(d.date) + ' <b>' + d.flight + '</b> ' + d.from + '→' + d.to + ' ' + d.time + ' · ' + d.aircraft + (d.note ? ' · ' + d.note : '') + (d.duration ? ' · 飛 ' + d.duration : '') + '</span>' +
@@ -3855,11 +3920,11 @@
       dpEditIdx = i;
       document.getElementById('dp-date').value = d.date;
       document.getElementById('dp-flight').value = d.flight;
-      document.getElementById('dp-time').value = d.time;
+      
       document.getElementById('dp-from').value = d.from;
       document.getElementById('dp-to').value = d.to;
       document.getElementById('dp-note').value = d.note || '';
-      document.getElementById('dp-duration').value = d.duration || '';
+      setTimeSel('dp-time', d.time); setTimeSel('dp-duration', d.duration || '');
       setDpAc(d.aircraft || 'A35K');
       document.getElementById('dp-form-title').textContent = '編輯這一班';
       document.getElementById('dp-cancel-edit').style.display = 'block';
@@ -4288,18 +4353,21 @@
   </script>
   <!-- 隱藏派班頁 /dp -->
   <div id="dp-panel" style="display:none;position:fixed;inset:0;z-index:120;background:#eef4f4;overflow:auto;padding:18px">
-    <div style="max-width:640px;margin:0 auto">
+    <div id="dp-wrap" style="max-width:640px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div><div style="font-size:11px;letter-spacing:2px;color:#005d63;font-weight:700">DISPATCH · /dp</div>
         <div style="font-size:22px;font-weight:800;color:#123">派班管理</div></div>
         <button onclick="closeDp()" style="border:1px solid #cbd5d5;background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">← 回首頁</button>
       </div>
+      <div id="dp-cols">
+      <div id="dp-cal" style="display:none;background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px"></div>
+      <div id="dp-right">
       <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
         <b id="dp-form-title">新增一班</b>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12px;color:#456">
           <label>日期<input id="dp-date" type="date" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
           <label>航班號<input id="dp-flight" placeholder="CX451" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
-          <label>起飛時間<input id="dp-time" type="text" inputmode="numeric" placeholder="20:00" maxlength="5" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
+          <label>起飛時間<span style="display:flex;gap:6px;margin-top:3px"><select id="dp-time-h" onchange="syncTimeSel('dp-time')" style="flex:1;padding:8px;border:1px solid #cbd5d5;border-radius:8px;background:#fff"></select><span style="align-self:center;font-weight:800;color:#005d63">:</span><select id="dp-time-m" onchange="syncTimeSel('dp-time')" style="flex:1;padding:8px;border:1px solid #cbd5d5;border-radius:8px;background:#fff"></select></span><input id="dp-time" type="hidden"></label>
           <div>機型
             <div style="display:flex;background:#e2e8f0;border-radius:999px;padding:2px;margin-top:3px">
               <button type="button" id="dp-ac-A359" onclick="setDpAc('A359')" style="flex:1;border:0;border-radius:999px;padding:7px 0;background:transparent;color:#64748b;font-weight:700;cursor:pointer">A359</button>
@@ -4312,18 +4380,19 @@
           <div style="padding-bottom:9px;color:#005d63;font-weight:800">→</div>
           <label>目的地<input id="dp-to" placeholder="HKG" maxlength="3" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
         </div>
-        <label style="display:block;font-size:12px;color:#456;margin-top:10px">預計飛行時間（選填，長途掛機用，例 21:20）<input id="dp-duration" placeholder="21:20" maxlength="5" inputmode="numeric" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
+        <label style="display:block;font-size:12px;color:#456;margin-top:10px">預計飛行時間（選填，長途掛機用）<span style="display:flex;gap:6px;margin-top:3px"><select id="dp-duration-h" onchange="syncTimeSel('dp-duration')" style="flex:1;padding:8px;border:1px solid #cbd5d5;border-radius:8px;background:#fff"></select><span style="align-self:center;font-weight:800;color:#005d63">:</span><select id="dp-duration-m" onchange="syncTimeSel('dp-duration')" style="flex:1;padding:8px;border:1px solid #cbd5d5;border-radius:8px;background:#fff"></select></span><input id="dp-duration" type="hidden"></label>
         <label style="display:block;font-size:12px;color:#456;margin-top:10px">備註<input id="dp-note" placeholder="例：航訓" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
         <button onclick="saveDuty()" style="width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">＋ 加入班表</button>
         <button id="dp-cancel-edit" onclick="cancelEditDuty()" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5d5;border-radius:10px;background:#fff;font-weight:700;cursor:pointer">取消編輯</button>
       </div>
       <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
-        <b style="color:#123">推播通知</b>
+        <details><summary style="cursor:pointer;font-weight:800;color:#123">推播通知設定</summary>
         <div id="push-status" style="font-size:12.5px;color:#678;margin-top:6px">任務提醒（起飛前 6 小時／30 分鐘）、降落提醒（下降前 40 分鐘）、Recap 解鎖。</div>
         <button onclick="testPush()" style="width:100%;margin-top:8px;padding:11px;border:1px solid #005d63;border-radius:10px;background:#fff;color:#005d63;font-weight:800;cursor:pointer">發送測試推播</button>
-        <button onclick="enablePush()" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">開啟推播通知</button>
+        <button onclick="enablePush()" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">開啟推播通知</button></details>
       </div>
-      <div style="margin-top:16px"><b style="color:#123">已排班表</b><div id="dp-list" style="margin-top:8px"></div></div>
+      <div style="margin-top:16px"><b style="color:#123">已排班表</b> <span id="dp-filter"></span><div id="dp-list" style="margin-top:8px"></div></div>
+      </div></div>
     </div>
   </div>
 </body>
