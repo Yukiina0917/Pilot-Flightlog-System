@@ -319,6 +319,12 @@
       #dp-cols{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
       #dp-cal{display:block!important;position:sticky;top:18px}
     }
+      @media (min-width:1024px){
+      #records-controls{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin-bottom:-6px}
+      #records-controls #view-cards-btn,#records-controls #view-table-btn{padding:5px 14px!important;font-size:13px!important}
+      #sys-menu-btn{padding:5px 14px!important;font-size:13px!important}
+      #records-controls>div:last-child{margin-left:auto}
+    }
   </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
