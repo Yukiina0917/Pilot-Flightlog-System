@@ -3877,6 +3877,14 @@
       list.splice(i, 1);
       try { await persistDuties(list); } catch (e) { alert('刪除失敗:' + e.message); }
     }
+    async function testPush() {
+      const st = document.getElementById('push-status');
+      st.textContent = '測試推播發送中…';
+      try {
+        const r = await fetch('/api/push-test', { method: 'POST' });
+        st.textContent = r.ok ? '測試推播已送出，看手機通知。' : '發送失敗:' + (await r.text());
+      } catch (e) { st.textContent = '發送失敗:' + e.message; }
+    }
     async function enablePush() {
       const st = document.getElementById('push-status');
       try {
@@ -4312,6 +4320,7 @@
       <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
         <b style="color:#123">推播通知</b>
         <div id="push-status" style="font-size:12.5px;color:#678;margin-top:6px">任務提醒（起飛前 6 小時／30 分鐘）、降落提醒（下降前 40 分鐘）、Recap 解鎖。</div>
+        <button onclick="testPush()" style="width:100%;margin-top:8px;padding:11px;border:1px solid #005d63;border-radius:10px;background:#fff;color:#005d63;font-weight:800;cursor:pointer">發送測試推播</button>
         <button onclick="enablePush()" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">開啟推播通知</button>
       </div>
       <div style="margin-top:16px"><b style="color:#123">已排班表</b><div id="dp-list" style="margin-top:8px"></div></div>
