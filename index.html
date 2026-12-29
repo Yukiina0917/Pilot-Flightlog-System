@@ -3834,8 +3834,8 @@
         const maxH = id === 'dp-time' ? 23 : 30;
         h.innerHTML = '<option value="">時</option>' + Array.from({length: maxH + 1}, (_, i) =>
           '<option value="' + String(i).padStart(2, '0') + '">' + String(i).padStart(2, '0') + '</option>').join('');
-        m.innerHTML = '<option value="">分</option>' + Array.from({length: 12}, (_, i) =>
-          '<option value="' + String(i * 5).padStart(2, '0') + '">' + String(i * 5).padStart(2, '0') + '</option>').join('');
+        m.innerHTML = '<option value="">分</option>' + Array.from({length: 60}, (_, i) =>
+          '<option value="' + String(i).padStart(2, '0') + '">' + String(i).padStart(2, '0') + '</option>').join('');
       }
     }
     function syncTimeSel(id) {
