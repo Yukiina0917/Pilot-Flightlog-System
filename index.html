@@ -884,10 +884,11 @@
         </div>
         <div class="flex items-center justify-between gap-3">
           <label class="text-xs font-medium text-slate-600">航線類型</label>
-          <div id="route-switch" class="relative flex w-44 bg-slate-200 rounded-full p-0.5 text-xs font-semibold select-none">
-            <div id="route-knob" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow transition-transform duration-200"></div>
+          <div id="route-switch" class="relative flex w-52 bg-slate-200 rounded-full p-0.5 text-xs font-semibold select-none">
+            <div id="route-knob" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(33.333%-2px)] rounded-full bg-white shadow transition-transform duration-200"></div>
             <button type="button" data-v="gc" onclick="setRouteType('gc')" class="relative z-10 flex-1 py-1 rounded-full">大圓</button>
             <button type="button" data-v="real" onclick="setRouteType('real')" class="relative z-10 flex-1 py-1 rounded-full">現實</button>
+            <button type="button" data-v="training" onclick="setRouteType('training')" class="relative z-10 flex-1 py-1 rounded-full">航訓</button>
           </div>
           <input type="hidden" id="f-route-type" value="gc">
         </div>
@@ -3008,12 +3009,12 @@
       } catch (e) { alert('儲存失敗:' + e.message); }
     }
 
-    // ===== 航線類型:大圓 / 現實 =====
+    // ===== 航線類型:大圓 / 現實 / 航訓 =====
     function setRouteType(v) {
       document.getElementById('f-route-type').value = v;
       const knob = document.getElementById('route-knob');
-      knob.style.opacity = v ? '1' : '0'; // 舊紀錄沒有記錄時,兩邊都不亮
-      knob.style.transform = v === 'real' ? 'translateX(100%)' : 'translateX(0)';
+      knob.style.opacity = v ? '1' : '0'; // 舊紀錄沒有記錄時,都不亮
+      knob.style.transform = 'translateX(' + (v === 'real' ? 100 : v === 'training' ? 200 : 0) + '%)';
       document.querySelectorAll('#route-switch button').forEach(b => {
         b.classList.toggle('text-slate-800', b.dataset.v === v);
         b.classList.toggle('text-slate-500', b.dataset.v !== v);
@@ -3022,6 +3023,7 @@
     function routeBadge(t) {
       if (t === 'gc') return '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200">大圓</span>';
       if (t === 'real') return '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">現實</span>';
+      if (t === 'training') return '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-600 border border-amber-200">航訓</span>';
       return '<span class="text-xs text-slate-400">未紀錄</span>';
     }
 
