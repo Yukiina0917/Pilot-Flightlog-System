@@ -4357,10 +4357,16 @@
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div><div style="font-size:11px;letter-spacing:2px;color:#005d63;font-weight:700">DISPATCH · /dp</div>
         <div style="font-size:22px;font-weight:800;color:#123">派班管理</div></div>
+        <details style="position:relative"><summary style="list-style:none;cursor:pointer;border:1px solid #cbd5d5;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px">🔔 推播</summary>
+        <div style="position:absolute;right:0;top:44px;width:280px;background:#fff;border:1px solid #dde7e7;border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:5">
+        <div id="push-status" style="font-size:12.5px;color:#678">任務提醒（起飛前 6 小時／30 分鐘）、降落提醒（下降前 40 分鐘）、Recap 解鎖。</div>
+        <button onclick="testPush()" style="width:100%;margin-top:8px;padding:9px;border:1px solid #005d63;border-radius:10px;background:#fff;color:#005d63;font-weight:800;cursor:pointer">發送測試推播</button>
+        <button onclick="enablePush()" style="width:100%;margin-top:8px;padding:9px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">開啟推播通知</button>
+        </div></details>
         <button onclick="closeDp()" style="border:1px solid #cbd5d5;background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">← 回首頁</button>
       </div>
       <div id="dp-cols">
-      <div id="dp-cal" style="display:none;background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px"></div>
+      <div id="dp-left"><div id="dp-cal" style="display:none;background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px"></div>      <div style="margin-top:16px"><b style="color:#123">已排班表</b> <span id="dp-filter"></span><div id="dp-list" style="margin-top:8px;max-height:320px;overflow-y:auto;padding-right:4px"></div></div></div>
       <div id="dp-right">
       <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
         <b id="dp-form-title">新增一班</b>
@@ -4385,13 +4391,6 @@
         <button onclick="saveDuty()" style="width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">＋ 加入班表</button>
         <button id="dp-cancel-edit" onclick="cancelEditDuty()" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5d5;border-radius:10px;background:#fff;font-weight:700;cursor:pointer">取消編輯</button>
       </div>
-      <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
-        <details><summary style="cursor:pointer;font-weight:800;color:#123">推播通知設定</summary>
-        <div id="push-status" style="font-size:12.5px;color:#678;margin-top:6px">任務提醒（起飛前 6 小時／30 分鐘）、降落提醒（下降前 40 分鐘）、Recap 解鎖。</div>
-        <button onclick="testPush()" style="width:100%;margin-top:8px;padding:11px;border:1px solid #005d63;border-radius:10px;background:#fff;color:#005d63;font-weight:800;cursor:pointer">發送測試推播</button>
-        <button onclick="enablePush()" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">開啟推播通知</button></details>
-      </div>
-      <div style="margin-top:16px"><b style="color:#123">已排班表</b> <span id="dp-filter"></span><div id="dp-list" style="margin-top:8px"></div></div>
       </div></div>
     </div>
   </div>
