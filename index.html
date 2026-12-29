@@ -261,7 +261,9 @@
       #flight-table-wrap thead th{top:0;z-index:30}
       /* 首頁排版與裝飾 */
       body[data-dock="home"] #home-deco{display:block}
-      body[data-dock="home"] #home-welcome{padding:22px 20px;border-radius:28px;position:relative;overflow:hidden}
+      body[data-dock="home"] #home-welcome{padding:14px 16px;border-radius:24px;position:relative;overflow:hidden}
+      body[data-dock="home"] #home-greeting{font-size:20px!important}
+      body[data-dock="home"] #home-welcome .flex{margin-top:10px!important}
       body[data-dock="home"] #overview-strip{gap:12px}
       body[data-dock="home"] #overview-strip>div{padding:16px 14px;border-radius:20px}
       body[data-dock="home"] #overview-strip p[id^="ov-"]{font-size:26px;line-height:1.2}
@@ -303,8 +305,10 @@
       #spot-grid.no-activity #nd-desktop{grid-row:1/span 2}
     }
     @media (max-width:1023px){
-      body[data-dock="home"] #nd-mobile.has-duty{display:block}
-      body[data-dock="home"] #home-deco.has-duty{display:none!important}
+      #spot-grid{display:flex;flex-direction:column;gap:12px}
+      body[data-dock="home"] #nd-mobile{display:block}
+      body[data-dock="home"] #home-deco{display:none!important}
+      body[data-dock="records"] #nd-mobile,body[data-dock="map"] #nd-mobile,body[data-dock="stats"] #nd-mobile{display:none!important}
     }
   </style>
 
@@ -3835,6 +3839,7 @@
       const d = { date: v('dp-date'), flight: v('dp-flight').toUpperCase(), time: v('dp-time'),
         from: v('dp-from').toUpperCase(), to: v('dp-to').toUpperCase(), aircraft: dpAc, note: v('dp-note') };
       if (!d.date || !d.flight || !d.time || !d.from || !d.to) { alert('日期、航班號、起飛時間、出發地、目的地都要填'); return; }
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) { alert('起飛時間請用 24 小時制，例：20:00'); return; }
       const list = dutiesList();
       if (dpEditIdx >= 0) list[dpEditIdx] = d; else list.push(d);
       try { await persistDuties(list); cancelEditDuty(); }
@@ -4260,7 +4265,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12px;color:#456">
           <label>日期<input id="dp-date" type="date" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
           <label>航班號<input id="dp-flight" placeholder="CX451" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
-          <label>起飛時間<input id="dp-time" type="time" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
+          <label>起飛時間<input id="dp-time" type="text" inputmode="numeric" placeholder="20:00" maxlength="5" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
           <div>機型
             <div style="display:flex;background:#e2e8f0;border-radius:999px;padding:2px;margin-top:3px">
               <button type="button" id="dp-ac-A359" onclick="setDpAc('A359')" style="flex:1;border:0;border-radius:999px;padding:7px 0;background:transparent;color:#64748b;font-weight:700;cursor:pointer">A359</button>
