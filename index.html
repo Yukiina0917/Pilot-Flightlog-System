@@ -3829,7 +3829,7 @@
       box.innerHTML = list.map((d, i) => {
         const past = new Date(d.date + 'T00:00:00') < today;
         return '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #dde7e7;border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#123;' + (past ? 'opacity:.45' : '') + '">' +
-          '<span>' + dutyDateLabel(d.date) + ' <b>' + d.flight + '</b> ' + d.from + '→' + d.to + ' ' + d.time + ' · ' + d.aircraft + (d.note ? ' · ' + d.note : '') + '</span>' +
+          '<span>' + dutyDateLabel(d.date) + ' <b>' + d.flight + '</b> ' + d.from + '→' + d.to + ' ' + d.time + ' · ' + d.aircraft + (d.note ? ' · ' + d.note : '') + (d.duration ? ' · 飛 ' + d.duration : '') + '</span>' +
           '<span><button onclick="editDuty(' + i + ')" style="border:0;background:none;color:#005d63;font-weight:700;cursor:pointer">編輯</button>' +
           '<button onclick="deleteDuty(' + i + ')" style="border:0;background:none;color:#c0392b;font-weight:700;cursor:pointer">✕</button></span></div>';
       }).join('');
@@ -3842,7 +3842,7 @@
     async function saveDuty() {
       const v = id => document.getElementById(id).value.trim();
       const d = { date: v('dp-date'), flight: v('dp-flight').toUpperCase(), time: v('dp-time'),
-        from: v('dp-from').toUpperCase(), to: v('dp-to').toUpperCase(), aircraft: dpAc, note: v('dp-note') };
+        from: v('dp-from').toUpperCase(), to: v('dp-to').toUpperCase(), aircraft: dpAc, note: v('dp-note'), duration: v('dp-duration') };
       if (!d.date || !d.flight || !d.time || !d.from || !d.to) { alert('日期、航班號、起飛時間、出發地、目的地都要填'); return; }
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) { alert('起飛時間請用 24 小時制，例：20:00'); return; }
       const list = dutiesList();
@@ -3859,6 +3859,7 @@
       document.getElementById('dp-from').value = d.from;
       document.getElementById('dp-to').value = d.to;
       document.getElementById('dp-note').value = d.note || '';
+      document.getElementById('dp-duration').value = d.duration || '';
       setDpAc(d.aircraft || 'A35K');
       document.getElementById('dp-form-title').textContent = '編輯這一班';
       document.getElementById('dp-cancel-edit').style.display = 'block';
@@ -3866,7 +3867,7 @@
     }
     function cancelEditDuty() {
       dpEditIdx = -1;
-      ['dp-flight', 'dp-from', 'dp-to', 'dp-note'].forEach(id => document.getElementById(id).value = '');
+      ['dp-flight', 'dp-from', 'dp-to', 'dp-note', 'dp-duration'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('dp-form-title').textContent = '新增一班';
       document.getElementById('dp-cancel-edit').style.display = 'none';
     }
@@ -3875,6 +3876,24 @@
       if (!list[i] || !confirm('刪除 ' + list[i].date + ' ' + list[i].flight + ' 這一班？')) return;
       list.splice(i, 1);
       try { await persistDuties(list); } catch (e) { alert('刪除失敗:' + e.message); }
+    }
+    async function enablePush() {
+      const st = document.getElementById('push-status');
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+          st.textContent = '這個瀏覽器不支援推播，請從主畫面圖示打開網站再試。'; return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { st.textContent = '通知權限被拒絕，請到 iPhone 設定裡開啟 Cathay+ 通知。'; return; }
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        await navigator.serviceWorker.ready;
+        const key = 'BBGF2i4z1XA77kMnVilKZNKX3OkoAMYvRk9-JTDARj71J3AGJGsQgzkMDd4h7No1e6ZMQRnLkLWmZhAhI3676Oo';
+        const raw = atob(key.replaceAll('-', '+').replaceAll('_', '/'));
+        const appKey = Uint8Array.from(raw, c => c.charCodeAt(0));
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+        await ucol('settings').doc('profile').set({ pushSubscription: JSON.parse(JSON.stringify(sub)) }, { merge: true });
+        st.textContent = '推播已開啟 ✓ 之後任務提醒會自動推到這支手機。';
+      } catch (e) { st.textContent = '開啟失敗:' + e.message; }
     }
     function maybeOpenDp() {
       if (dpOpened) return;
@@ -4285,9 +4304,15 @@
           <div style="padding-bottom:9px;color:#005d63;font-weight:800">→</div>
           <label>目的地<input id="dp-to" placeholder="HKG" maxlength="3" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px;text-transform:uppercase"></label>
         </div>
+        <label style="display:block;font-size:12px;color:#456;margin-top:10px">預計飛行時間（選填，長途掛機用，例 21:20）<input id="dp-duration" placeholder="21:20" maxlength="5" inputmode="numeric" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
         <label style="display:block;font-size:12px;color:#456;margin-top:10px">備註<input id="dp-note" placeholder="例：航訓" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #cbd5d5;border-radius:8px"></label>
         <button onclick="saveDuty()" style="width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">＋ 加入班表</button>
         <button id="dp-cancel-edit" onclick="cancelEditDuty()" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5d5;border-radius:10px;background:#fff;font-weight:700;cursor:pointer">取消編輯</button>
+      </div>
+      <div style="background:#fff;border:1px solid #dde7e7;border-radius:16px;padding:16px;margin-top:14px">
+        <b style="color:#123">推播通知</b>
+        <div id="push-status" style="font-size:12.5px;color:#678;margin-top:6px">任務提醒（起飛前 6 小時／30 分鐘）、降落提醒（下降前 40 分鐘）、Recap 解鎖。</div>
+        <button onclick="enablePush()" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#005d63;color:#fff;font-weight:800;cursor:pointer">開啟推播通知</button>
       </div>
       <div style="margin-top:16px"><b style="color:#123">已排班表</b><div id="dp-list" style="margin-top:8px"></div></div>
     </div>

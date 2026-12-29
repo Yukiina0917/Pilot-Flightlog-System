@@ -22,10 +22,10 @@
       "type": "image/png"
     }
   ],
-  "name": "Cathay Pacific FlightLog System",
+  "name": "Cathay+",
   "orientation": "any",
   "scope": "/",
-  "short_name": "CX FLS",
+  "short_name": "Cathay+",
   "start_url": "/",
   "theme_color": "#006564"
 }
